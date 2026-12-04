@@ -6,7 +6,7 @@ For a new page or screen, or a replacement look. The goal is a direction the use
 
 Read `DESIGN.md`, tokens, representative components, and assets, then place the request in one of these:
 
-- **Extension.** A section, component, or state inside a surface that already has a look. Inherit that look. No directions round. Go to step 6 and resolve only the new content, hierarchy, and states. Never turn a local addition into an identity exercise.
+- **Extension.** A section, component, or state inside a surface that already has a look. Inherit that look — never turn a local addition into an identity exercise. Still default to putting **at least three** structural or compositional previews on the board (varying hierarchy, layout, or density within the existing identity) before writing to source, unless the user explicitly pinned the exact layout or asked to just build it.
 - **New surface, established world.** A whole new page inside an existing identity. The visual system is fixed. What is open is structure. Run steps 2 to 4 with **structures** instead of worlds: derive five to seven materially different compositions from the content and the task, and put three on the board.
 - **New world.** No coherent identity exists, or the user asked for a redesign. Everything below applies. In a redesign, keep product truth, content, function, and explicit brand commitments. The old look tells you what the subject is. It has no say over what it becomes.
 
@@ -47,9 +47,9 @@ Every direction must be viable before it reaches the board: every claim true, a 
 - **Operate.** Someone who uses tools like this should know where everything is before they notice the world. The world lends four things only: type, palette, density, and one signature move. It never supplies the layout, the navigation model, or the controls. Controls are the standard ones people already know. A terminal's command bar or an instrument's bezel on a working screen is a costume. Color still does real work: a committed shell, states, data series, selection. A gray screen with one accent is not restraint.
 - **Read.** The world owns the frame: masthead, navigation, ground, title and section openers, and how code, tables, and callouts are set. The reading column stays calm: a reading face, real contrast, a real measure, nothing performing behind the text. Documentation still reads as documentation.
 
-## 4. Put three on the board
+## 4. Put at least three on the board
 
-Do not present the three you rank highest. Your ranking is where the sameness comes from. From your seven, take your first choice, then pick the other two at random from the rest (roll for it, for example `echo $((RANDOM % 6))`), and replace a pick only if it fails the viability test above.
+Always show **at least three** non-reference directions on the board (three by default, up to six if the user asks for more). Do not present the three you rank highest. Your ranking is where the sameness comes from. From your seven, take your first choice, then pick the other two at random from the rest (roll for it, for example `echo $((RANDOM % 6))`), and replace a pick only if it fails the viability test above.
 
 Write one preview per direction, following [board.md](board.md): the real first viewport and the start of the section below it, real content, each in its own palette and type, committed all the way. Fairness between cards means equal fidelity, each in its own grammar. It does not mean equally unfinished.
 

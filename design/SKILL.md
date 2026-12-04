@@ -15,14 +15,14 @@ Work the way a design director runs a studio review. Pin up a few real options, 
 Three things make it different from just writing UI code:
 
 1. **You decide a direction before you write code**, and the direction comes from the subject, not from your defaults.
-2. **Choices are shown, not described.** Options go on a preview board in the browser as rendered pages the user can scroll, compare, and choose.
+2. **Choices are shown, not described.** By default, every design request opens a preview board in the browser with **at least three** rendered previews the user can scroll, compare, and choose between before source is edited.
 3. **Every update ends with a suggestion box.** After you change something visible, the user sees it on the board with a box for what to change next.
 
 ## How It Works
 
 1. **Read the room.** Find the visual truth already in the project and the surface's mode.
 2. **Route the request** to a flow in the table below and read its reference.
-3. **Open a board** when there is a real choice to make: directions for new work, variants for an existing element.
+3. **Open a board with at least three previews** by default: directions for new work, structures for extensions, and variants for existing elements or visual moves.
 4. **Take the answer.** A pick, suggestions for another round, or a request for different options.
 5. **Build** the chosen thing in the real source, to the craft floor.
 6. **Review round.** Show the result on the board with the suggestion box. Loop until approved.
@@ -49,9 +49,9 @@ Pick the mode from the surface, not the product. A developer tool's landing page
 
 | The user wants | Flow | Reference |
 |---|---|---|
-| A new page, screen, or a whole new look | New work: derive directions, board, build | [references/new-work.md](references/new-work.md) |
-| Options for something that exists ("variants", "alternatives", "try a few") | Variants: three takes within the current identity, board, write back | [references/variants.md](references/variants.md) |
-| One named move: bolder, quieter, simpler, typography, color, layout, motion, delight, polish | Move: apply the playbook to the named target | [references/moves.md](references/moves.md) |
+| A new page, screen, or a whole new look | New work: derive directions, board (at least 3), build | [references/new-work.md](references/new-work.md) |
+| Options for something that exists ("variants", "alternatives", "try a few") | Variants: at least three takes within the current identity, board, write back | [references/variants.md](references/variants.md) |
+| One named move: bolder, quieter, simpler, typography, color, layout, motion, delight, polish | Move: show at least 3 previews varying the move's dimensions on the board, then apply the pick (direct edit only for objective `polish` or "just do it") | [references/moves.md](references/moves.md) |
 | An opinion: "critique", "review", "what's wrong with this" | Critique: scored review, ranked issues, then ask what to fix | [references/critique.md](references/critique.md) |
 | To dial in exact values by feel: "a bit rounder", "find the right green", "play with the spacing" | Offer the design-jig handoff | "Handing off to design-jig" below |
 
@@ -86,16 +86,22 @@ bash <skill-path>/scripts/board.sh stop --message "Building Quay ledger."      #
 
 Read [references/board.md](references/board.md) before the first board of a session. It has the payload format, how to author previews, how to wait without stranding the tab, and the fallback when the board cannot run.
 
-**When to open a board**
+**When to open a board (default: at least three previews)**
 
-- New work with an open direction: always, with three directions.
-- "Show me options" or "variants" on an existing element: always.
+Always default to opening a board with **at least three** non-reference options (excluding any "Current" / "Before" reference card) before editing source:
+
+- New work (new world, new surface, or extension): always, with at least three directions or structures.
+- Variants or options on an existing element: always, with at least three takes.
+- Named visual moves (bolder, quieter, distill, typeset, colorize, layout, animate, delight): always, with at least three previews varying the move's dimensions.
 - After you finish a visible change in any flow: a review round (see below).
+
+Only show fewer than three options on a choice board if the user explicitly asks for a smaller number.
 
 **When not to**
 
-- The request is precise and has one reasonable outcome ("make the button 44px tall").
-- The user said to just do it, or is clearly not at the keyboard.
+- The request is precise and has one literal outcome ("make the button 44px tall").
+- An objective `polish` pass fixing clear defects (broken states, contrast, alignment, drift) with no open visual direction.
+- The user explicitly said to just do it without previews, or is clearly not at the keyboard.
 - Critique alone. Nothing changed, so there is nothing to preview.
 
 ## The review round

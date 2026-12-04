@@ -4,12 +4,14 @@ Named ways to change an existing surface. Each one refines inside the establishe
 
 For every move:
 
+- **Default to at least three previews on the board first.** Before editing source, generate at least three variant previews varying the dimensions listed at the bottom of the move's section (following [variants.md](variants.md) and [board.md](board.md)), plus a `"reference": true` "Current" card when possible. Write to source only after the user picks.
+- Skip the preview round and edit directly only when the user explicitly says to just do it, the request has one literal answer, or it is an objective `polish` pass fixing clear defects rather than exploring visual options.
 - Touch only the named target. Its neighbors stay as they are.
 - Add no color, font, radius, shadow, or system primitive the surface does not already own, unless the user approves the exact addition.
 - Keep existing claims and factual copy.
 - Read [craft-floor.md](craft-floor.md) before editing, look at the rendered result after, then post a review round.
 
-When a move is run as variants, each variant varies a different dimension of it. The last line of each section says which.
+The last line of each section says which dimensions to vary across the preview options.
 
 ## Contents
 

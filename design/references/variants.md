@@ -4,7 +4,7 @@ For "show me options for the pricing cards", "three takes on this hero", "try a 
 
 ## 1. Parse the request
 
-- **Count.** A number in the request is the count. No number means three. Cap at six.
+- **Count.** Default to **three** (at least three non-reference variants, not counting any "Current" reference card). Use a different count only if the user explicitly asks for a specific number. Cap at six.
 - **Target.** Resolve the element to its source file and its place on the page. If the request names a repeated component in the plural ("the pricing cards"), the target is the container holding the set.
 - **Direction.** Map the wording to a move in [moves.md](moves.md):
 

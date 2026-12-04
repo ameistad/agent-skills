@@ -53,7 +53,7 @@ One JSON file per round. `bash <skill-path>/scripts/board.sh schema` prints the 
 
 - **`kind`**: `directions` (new work), `variants` (takes on an existing element), or `review` (the result of an update).
 - **`viewport`**: `desktop` (1280 by 800), `mobile` (390 by 844), or `{"width": n, "height": n}`. Choose the size the surface is mostly used at. The user can toggle between desktop and mobile on the board.
-- **`options`**: one to six. Three is the right number for a choice. One option invites a rubber stamp, and more than four stops being a choice.
+- **`options`**: one to six. For `directions` and `variants` rounds, default to **at least three** non-reference options (excluding any `"reference": true` card) — only show fewer if the user explicitly asks. One option invites a rubber stamp, and more than four stops being a choice. `review` rounds use one result card (plus an optional `"Before"` reference card).
 - **Each option** has `id`, `name`, and at most one preview: `file` (an HTML file next to the payload), `html` (a full document as a string), `url` (an http address, usually the dev server), or `image`. Set `"reference": true` on a card that is only there for comparison.
 - **`summary`** is the idea in one or two sentences. Name what the option does, not a mood. "Plans as columns in one table" is a summary. "Clean and modern" is not.
 - **`risk`** is the honest tradeoff. Every real option has one. If you cannot name it, you have not thought about the option yet.
