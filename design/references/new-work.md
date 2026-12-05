@@ -115,14 +115,14 @@ Build the chosen direction, not a safer reading of it. Read [craft-floor.md](cra
 
 Watch CSS specificity as you write. A section class and an element class often fight over the same padding or margin, and one silently cancels the other.
 
-## 8. Inspect, then review with the user
+## 8. Inspect, then report
 
 Look at the result at the sizes it ships at, in one capture pass per size. Settle or disable entrance animation first, or a hidden element will read as a missing one. On anything interactive, also drive each state: open, closed, hover, focus, error, empty, overlong content.
 
 Walk the contract against what you see. Does the first viewport match? Does every action the STORY promises have a working control? Fix material gaps in one batch, then look once more. Then remove one thing: before shipping, find the decoration that serves nothing and cut it.
 
-Then post a review round ([board.md](board.md), section 7) so the user can approve or send changes.
+Then `stop` the board and report. The pick was the approval: do not post the result back for another round.
 
 ## 9. Offer to record it
 
-After approval of a new world, offer once to write `DESIGN.md` from what was actually built: colors with roles, type roles and scale, layout rules, component character, and a short list of do and do not. Write it only on a yes. A rulebook written before the build ends up defended against reality, so it comes last. Extensions never rewrite `DESIGN.md`.
+After building a new world, offer once to write `DESIGN.md` from what was actually built: colors with roles, type roles and scale, layout rules, component character, and a short list of do and do not. Write it only on a yes. A rulebook written before the build ends up defended against reality, so it comes last. Extensions never rewrite `DESIGN.md`.

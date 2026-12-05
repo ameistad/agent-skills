@@ -102,4 +102,4 @@ Skip the questions only when there are fewer than three priority issues. Then en
 
 Give a short ordered plan: the moves to run, each with enough context that it knows what to focus on, ending with `polish` if anything was fixed. Skip moves that would address nothing, and respect the scope and off-limits answers.
 
-When the user says go, run the moves. Each one ends in a review round on the board as usual.
+When the user says go, run the moves. Each one runs as usual: previews on the board where the move calls for them, then the pick is built and reported without a review round.

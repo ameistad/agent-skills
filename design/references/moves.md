@@ -9,7 +9,7 @@ For every move:
 - Touch only the named target. Its neighbors stay as they are.
 - Add no color, font, radius, shadow, or system primitive the surface does not already own, unless the user approves the exact addition.
 - Keep existing claims and factual copy.
-- Read [craft-floor.md](craft-floor.md) before editing, look at the rendered result after, then post a review round.
+- Read [craft-floor.md](craft-floor.md) before editing, look at the rendered result after, then report. The pick was the approval, so there is no review round.
 
 The last line of each section says which dimensions to vary across the preview options.
 
@@ -55,7 +55,7 @@ Remove what does not earn its place.
 - **Copy:** cut filler, not meaning. Active voice. No heading that restates the paragraph under it.
 - **Do not** remove function, accessibility labels, or information people need to decide. Mystery is not minimalism.
 
-If you removed a feature or an option, list it in the review round so the user can veto.
+If you removed a feature or an option, list it in your final message so the user can veto.
 
 Variants: remove a different class of excess in each (visual noise, redundant content, nested structure).
 

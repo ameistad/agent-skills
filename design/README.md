@@ -1,9 +1,9 @@
 # design
 
-A design skill that works like a studio review. The agent decides a direction before it writes code, shows you real options side by side in your browser, and gives you a suggestion box after every update.
+A design skill that works like a studio review. The agent decides a direction before it writes code, shows you real options side by side in your browser, and builds the one you pick.
 
 - **Preview board.** By default, every design task — new pages, extensions, variants, and visual moves — opens a board with at least three live, scrollable previews and a desktop/mobile toggle before touching source. Choose one, send notes for another round, or ask for different options.
-- **Suggestion box on every update.** When a change lands in your code, the board shows the real page next to how it was, with a box for what to change next.
+- **Your pick is the approval.** Choose a preview and the agent builds it, checks it in the browser itself, and reports. There is no second round to approve the result unless you ask for one.
 - **Direction from the subject.** New work starts from the product's own world instead of the looks every AI-built page converges on.
 - **Named moves.** Bolder, quieter, distill, typeset, colorize, layout, animate, delight, polish.
 - **Critique.** A scored review with ranked issues and a plan.
@@ -36,7 +36,7 @@ For dialing in an exact value by feel (a color, a radius, a duration), the skill
 
 ## Examples
 
-**New page.** You ask for a landing page. The agent asks two or three questions about who it is for and what it must prove, derives directions from the subject, and opens a board with three of them. You pick "Quay ledger" and type "use the yellow from Oven door as the accent". The agent builds it, then shows the running page on the board. You write "headline smaller on phones", it fixes that and shows you again. You approve.
+**New page.** You ask for a landing page. The agent asks two or three questions about who it is for and what it must prove, derives directions from the subject, and opens a board with three of them. You pick "Quay ledger" and type "use the yellow from Oven door as the accent". The agent builds it, checks it at desktop and phone sizes, and tells you where to open it.
 
 **Variants.** You ask for options on the pricing cards. The agent records what the current identity is, then shows three takes that each change one thing (layout, hierarchy, density) while staying on brand, next to the current version. Your pick is written into the real stylesheet and component, with nothing from the preview left behind.
 

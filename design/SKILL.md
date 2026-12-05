@@ -1,6 +1,6 @@
 ---
 name: design
-description: Design direction and visual iteration for frontend work, with a browser preview board. Builds new pages and components with a committed point of view, shows alternative directions or variants as side-by-side live previews the user picks from, and puts a suggestion box in front of them after every update. Also critiques and refines existing UI. Use for "design this page", "redesign the hero", "show me some options", "give me variants of the pricing cards", "make this bolder", "calmer", "simpler", "fix the typography", "add color", "fix the layout", "critique this UI", "polish this screen", "this looks generic", or /design. When a request is about dialing in exact values by feel, it offers to hand off to the design-jig skill if that is installed. Do not use for backend work or for refactors that change nothing visible.
+description: Design direction and visual iteration for frontend work, with a browser preview board. Builds new pages and components with a committed point of view, shows alternative directions or variants as side-by-side live previews the user picks from, then builds the pick. Also critiques and refines existing UI. Use for "design this page", "redesign the hero", "show me some options", "give me variants of the pricing cards", "make this bolder", "calmer", "simpler", "fix the typography", "add color", "fix the layout", "critique this UI", "polish this screen", "this looks generic", or /design. When a request is about dialing in exact values by feel, it offers to hand off to the design-jig skill if that is installed. Do not use for backend work or for refactors that change nothing visible.
 license: Apache-2.0
 compatibility: The preview board needs Node.js 18 or newer and a browser on the same machine. Without them the skill presents options in chat instead.
 metadata:
@@ -16,7 +16,7 @@ Three things make it different from just writing UI code:
 
 1. **You decide a direction before you write code**, and the direction comes from the subject, not from your defaults.
 2. **Choices are shown, not described.** By default, every design request opens a preview board in the browser with **at least three** rendered previews the user can scroll, compare, and choose between before source is edited.
-3. **Every update ends with a suggestion box.** After you change something visible, the user sees it on the board with a box for what to change next.
+3. **The pick is the approval.** Once the user chooses a preview, you build that preview and the job is done. The user does not approve the result a second time.
 
 ## How It Works
 
@@ -24,9 +24,8 @@ Three things make it different from just writing UI code:
 2. **Route the request** to a flow in the table below and read its reference.
 3. **Open a board with at least three previews** by default: directions for new work, structures for extensions, and variants for existing elements or visual moves.
 4. **Take the answer.** A pick, suggestions for another round, or a request for different options.
-5. **Build** the chosen thing in the real source, to the craft floor.
-6. **Review round.** Show the result on the board with the suggestion box. Loop until approved.
-7. **Close the board** and report.
+5. **Build** the chosen thing in the real source, to the craft floor, and check the result yourself by looking.
+6. **Close the board** and report. No review round.
 
 ## Step 1: Read the room
 
@@ -93,7 +92,6 @@ Always default to opening a board with **at least three** non-reference options 
 - New work (new world, new surface, or extension): always, with at least three directions or structures.
 - Variants or options on an existing element: always, with at least three takes.
 - Named visual moves (bolder, quieter, distill, typeset, colorize, layout, animate, delight): always, with at least three previews varying the move's dimensions.
-- After you finish a visible change in any flow: a review round (see below).
 
 Only show fewer than three options on a choice board if the user explicitly asks for a smaller number.
 
@@ -104,17 +102,21 @@ Only show fewer than three options on a choice board if the user explicitly asks
 - The user explicitly said to just do it without previews, or is clearly not at the keyboard.
 - Critique alone. Nothing changed, so there is nothing to preview.
 
-## The review round
+## After the pick
 
-After a build or a move lands in source, do not just say it is done. Put it in front of the user:
+A pick on the board is the user's approval. Build what they chose and finish:
 
-1. Make sure the dev server is running, or render the changed file to a standalone HTML preview.
-2. Post a `kind: "review"` round: one card for the result, with `notes` listing what changed, and optionally a second card marked `"reference": true` showing the state before.
-3. `wait`. On `pick` the user approved: stop the board and finish. On `revise`: make the changes in source, then `update` the board with a new review round whose notes say what you changed this time.
+1. Apply any `suggestion` that came with the pick, then build the option in source.
+2. Verify by looking yourself, at the sizes it ships at. Fix what the preview hid without asking.
+3. `stop` the board and report.
 
-Reuse the board that is already open when there is one. If no board is open and the change is small, ask in chat instead: one line on what changed and where to look.
+Do not post the result back to the board for a second approval, and do not ask in chat whether it looks right. If the build had to depart from the preview in a way the user would notice (a value changed, an element dropped, a layout that did not survive mobile), say so in the final message. Further changes are a new request from the user.
 
-Stop after an approval, or when the user says so in chat. Always `stop` the board before your final message.
+The same holds for direct edits made without a board (see "When not to" above): build, look, report.
+
+Show the built result on the board only when the user asks for it ("show me it on the board"). Then post a `kind: "review"` round as described in [references/board.md](references/board.md), section 7.
+
+Always `stop` the board before your final message.
 
 ## Handing off to design-jig
 
@@ -124,7 +126,7 @@ The board is for choosing between designs. It is a poor tool for landing on an e
 
 - The request is about a value, not a design: "find the right shade", "how round should these be", "tune the animation".
 - A board suggestion asks for degree: "a bit darker", "slightly tighter", "somewhere between A and B".
-- A review round has gone two rounds on the same value without an approval. More rounds will not converge. A slider will.
+- The board has gone two `revise` rounds on the same value without a pick. More rounds will not converge. A slider will.
 
 Do not suggest it for choices between structures, for anything the user has already decided, or for a single obvious change you can just make.
 
@@ -137,8 +139,8 @@ Do not suggest it for choices between structures, for anything the user has alre
 
 > These are small adjustments to the card radius and the accent color. I can add a temporary panel with a slider and a color picker so you can dial them in live, then write your values into the code. Want that, or should I make my best guess?
 
-- **Yes:** finish or stop any open board round first so the user is not left with two things waiting on them. Then invoke `design-jig` with the specific values to expose and their current values. When the jig is locked and cleaned up, come back here and post a review round if the work is not yet approved.
-- **No:** make the change yourself and continue with the normal review round.
+- **Yes:** finish or stop any open board round first so the user is not left with two things waiting on them. Then invoke `design-jig` with the specific values to expose and their current values. When the jig is locked and cleaned up, the values the user locked are the approval: report and finish.
+- **No:** make your best guess in source, check it by looking, and report.
 - **Not installed, but the project fits:** do not install anything on your own. Mention it once, in one line, with the command: `npx skills add https://github.com/ameistad/agent-skills --skill design-jig`. Then carry on without it. If the user declines or ignores it, do not bring it up again in this session.
 
 ## Output Format

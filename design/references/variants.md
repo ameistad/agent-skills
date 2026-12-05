@@ -86,6 +86,6 @@ On `pick`:
 3. Reuse existing tokens. Promote a value to a token only if it is used more than once.
 4. Leave nothing from the preview behind: no inline style blocks, no preview-only class names, no copied boilerplate.
 5. Look at the real page at desktop and mobile widths and fix what the preview hid.
-6. Post a review round with the running page as the result and "Before" as the reference.
+6. `stop` the board and report. The pick was the approval, so there is no review round.
 
 On `revise` or `reroll`, follow [board.md](board.md), section 6. Nothing in source changes until there is a pick.

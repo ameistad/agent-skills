@@ -51,7 +51,7 @@ One JSON file per round. `bash <skill-path>/scripts/board.sh schema` prints the 
 }
 ```
 
-- **`kind`**: `directions` (new work), `variants` (takes on an existing element), or `review` (the result of an update).
+- **`kind`**: `directions` (new work), `variants` (takes on an existing element), or `review` (the built result, only when the user asks to see it on the board).
 - **`viewport`**: `desktop` (1280 by 800), `mobile` (390 by 844), or `{"width": n, "height": n}`. Choose the size the surface is mostly used at. The user can toggle between desktop and mobile on the board.
 - **`options`**: one to six. For `directions` and `variants` rounds, default to **at least three** non-reference options (excluding any `"reference": true` card) — only show fewer if the user explicitly asks. One option invites a rubber stamp, and more than four stops being a choice. `review` rounds use one result card (plus an optional `"Before"` reference card).
 - **Each option** has `id`, `name`, and at most one preview: `file` (an HTML file next to the payload), `html` (a full document as a string), `url` (an http address, usually the dev server), or `image`. Set `"reference": true` on a card that is only there for comparison.
@@ -114,7 +114,7 @@ Never start a second board while one is waiting on the same decision, and never 
  "suggestion":"use the red from Poster for the selected plan","notes":{"poster":"too loud for us"},"viewport":"desktop"}
 ```
 
-- **`pick`**: build `optionId`. The `suggestion` is a set of tweaks to that option. Notes on the other options are still useful: they say what to avoid. Read the whole answer before writing code.
+- **`pick`**: build `optionId`. The pick is the approval: after building, `stop` the board and report, with no review round. The `suggestion` is a set of tweaks to that option. Notes on the other options are still useful: they say what to avoid. Read the whole answer before writing code.
 - **`revise`**: the user wants another round before choosing. Apply the suggestion and per-option notes, then `update` with a new payload. Keep the options the user did not criticize, change the ones they did, and say what changed in each option's `notes`. If the suggestion asks to combine options ("the layout of A with the colors of C"), make that combination one of the new options and name it plainly.
 - **`reroll`**: none of these. Deal a fresh set. Options already shown are spent and never come back, including in disguise. If there is a `suggestion`, it is a steer for the new set. After two rerolls in a row, stop and ask in chat what quality is missing. More options will not find it.
 
@@ -124,7 +124,7 @@ After `update`, run `wait` again. The tab the user already has open shows the ne
 
 ## 7. Review rounds
 
-Use these after a change has landed in source.
+Use these only when the user asks to see the built result on the board. A pick on a `directions` or `variants` round is already the approval, so never post one on your own.
 
 ```json
 {
@@ -147,7 +147,7 @@ Use these after a change has landed in source.
 
 ## 8. Closing
 
-Run `stop` as soon as the decision is final, with a message that says what happens next, such as "Approved. Nothing more to do here." The open tab shows the message and stops polling.
+Run `stop` as soon as the decision is final, with a message that says what happens next, such as "Building Quay ledger." The open tab shows the message and stops polling.
 
 Then delete the session folder unless the user asked to keep the previews.
 
