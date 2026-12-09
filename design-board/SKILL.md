@@ -1,6 +1,6 @@
 ---
-name: design
-description: Design direction and visual iteration for frontend work, with a browser preview board. Builds new pages and components with a committed point of view, shows alternative directions or variants as side-by-side live previews the user picks from, then builds the pick and records settled direction contracts and decisions in DESIGN.md. Also critiques, refines, and documents existing UI. Use for "design this page", "redesign the hero", "show me some options", "give me variants of the pricing cards", "make this bolder", "calmer", "simpler", "fix the typography", "add color", "fix the layout", "critique this UI", "polish this screen", "this looks generic", "document the design", "update DESIGN.md", or /design. When a request is about dialing in exact values by feel, it offers to hand off to the design-jig skill if that is installed. Do not use for backend work or for refactors that change nothing visible.
+name: design-board
+description: Design direction and visual iteration for frontend work, with a browser preview board. Builds new pages and components with a committed point of view, shows alternative directions or variants as side-by-side live previews the user picks from, then builds the pick and records settled direction contracts and decisions in DESIGN.md. Also critiques, refines, and documents existing UI. Use for "design this page", "redesign the hero", "show me some options", "give me variants of the pricing cards", "make this bolder", "calmer", "simpler", "fix the typography", "add color", "fix the layout", "critique this UI", "polish this screen", "this looks generic", "document the design", "update DESIGN.md", or /design-board. When a request is about dialing in exact values by feel, it offers to hand off to the design-jig skill if that is installed. Do not use for backend work or for refactors that change nothing visible.
 license: Apache-2.0
 compatibility: The preview board needs Node.js 18 or newer and a browser on the same machine. Without them the skill presents options in chat instead.
 metadata:
@@ -8,7 +8,7 @@ metadata:
   version: "1.0.0"
 ---
 
-# Design
+# Design Board
 
 Work the way a design director runs a studio review. Pin up a few real options, let the client point, take their notes, come back with the next round. This skill gives you that loop plus the craft rules that keep the options worth choosing between.
 
@@ -57,7 +57,7 @@ Pick the mode from the surface, not the product. A developer tool's landing page
 
 Read [references/craft-floor.md](references/craft-floor.md) immediately before any UI edit, in every flow. Do not load it for planning or critique alone.
 
-If two flows fit, ask once. If the request is `/design` with nothing else, look at the project, suggest the two or three most useful things to do with one line of reasoning each, and wait.
+If two flows fit, ask once. If the request is `/design-board` with nothing else, look at the project, suggest the two or three most useful things to do with one line of reasoning each, and wait.
 
 ## Rules that hold in every flow
 

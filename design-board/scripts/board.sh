@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-# design: preview board launcher.
+# design-board: preview board launcher.
 # Usage: board.sh <start|wait|update|status|stop|schema> [flags]
 # Prints JSON to stdout. See references/board.md for the protocol.
 

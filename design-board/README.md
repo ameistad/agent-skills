@@ -1,4 +1,4 @@
-# design
+# design-board
 
 A design skill that works like a studio review. The agent decides a direction before it writes code, shows you real options side by side in your browser, and builds the one you pick.
 
@@ -14,7 +14,7 @@ The board is one zero-dependency Node script. It installs nothing into your proj
 ## Installation
 
 ```bash
-npx skills add https://github.com/ameistad/agent-skills --skill design
+npx skills add https://github.com/ameistad/agent-skills --skill design-board
 ```
 
 Requires Node.js 18 or newer for the preview board. Without it, the skill presents options in chat.
@@ -24,12 +24,12 @@ Requires Node.js 18 or newer for the preview board. Without it, the skill presen
 Ask for design work in plain words, or call it by name:
 
 ```
-/design design a landing page for the bakery
-/design show me three variants of the pricing cards
-/design make the hero bolder
-/design critique the onboarding flow
-/design polish the settings screen
-/design document the design system
+/design-board design a landing page for the bakery
+/design-board show me three variants of the pricing cards
+/design-board make the hero bolder
+/design-board critique the onboarding flow
+/design-board polish the settings screen
+/design-board document the design system
 ```
 
 Other phrases that trigger it: "redesign this", "give me some options", "this looks generic", "make it calmer", "fix the typography".
