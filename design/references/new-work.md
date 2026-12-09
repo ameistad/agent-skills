@@ -90,7 +90,7 @@ All are legitimate when the brief asks for them. Where the brief left the look o
 
 ## 6. Write the direction contract
 
-Keep this in the conversation or the session folder. Five short blocks, about 120 words in all:
+Keep this in the conversation or the session folder while building, then record it in `DESIGN.md` after the build per [design-doc.md](design-doc.md). Five short blocks, about 120 words in all:
 
 - **THESIS:** the one idea this surface owns, and the category default it refuses.
 - **WORLD:** palette and component language, specific enough to recognize with the content removed.
@@ -118,6 +118,8 @@ Watch CSS specificity as you write. A section class and an element class often f
 ## 8. Inspect, then report
 
 Look at the result at the sizes it ships at, in one capture pass per size. Settle or disable entrance animation first, or a hidden element will read as a missing one. On anything interactive, also drive each state: open, closed, hover, focus, error, empty, overlong content.
+
+Then update `DESIGN.md` (or create it after a new-world build) with the surface's direction contract, identity tokens, and any dated user decisions, following [design-doc.md](design-doc.md).
 
 Walk the contract against what you see. Does the first viewport match? Does every action the STORY promises have a working control? Fix material gaps in one batch, then look once more. Then remove one thing: before shipping, find the decoration that serves nothing and cut it.
 

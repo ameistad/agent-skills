@@ -7,6 +7,7 @@ A design skill that works like a studio review. The agent decides a direction be
 - **Direction from the subject.** New work starts from the product's own world instead of the looks every AI-built page converges on.
 - **Named moves.** Bolder, quieter, distill, typeset, colorize, layout, animate, delight, polish.
 - **Critique.** A scored review with ranked issues and a plan.
+- **Cross-session memory.** Records visual identity, per-surface direction contracts, and dated user decisions in `DESIGN.md` so future sessions stay consistent without extra dotfolders or duplicate JSON files.
 
 The board is one zero-dependency Node script. It installs nothing into your project and writes its files to a temp folder.
 
@@ -28,6 +29,7 @@ Ask for design work in plain words, or call it by name:
 /design make the hero bolder
 /design critique the onboarding flow
 /design polish the settings screen
+/design document the design system
 ```
 
 Other phrases that trigger it: "redesign this", "give me some options", "this looks generic", "make it calmer", "fix the typography".

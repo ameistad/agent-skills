@@ -7,7 +7,7 @@ For every move:
 - **Default to at least three previews on the board first.** Before editing source, generate at least three variant previews varying the dimensions listed at the bottom of the move's section (following [variants.md](variants.md) and [board.md](board.md)), plus a `"reference": true` "Current" card when possible. Write to source only after the user picks.
 - Skip the preview round and edit directly only when the user explicitly says to just do it, the request has one literal answer, or it is an objective `polish` pass fixing clear defects rather than exploring visual options.
 - Touch only the named target. Its neighbors stay as they are.
-- Add no color, font, radius, shadow, or system primitive the surface does not already own, unless the user approves the exact addition.
+- Add no color, font, radius, shadow, or system primitive the surface does not already own, unless the user approves the exact addition. If `DESIGN.md` exists and the user approves a new token, primitive, or durable rule change, record it per [design-doc.md](design-doc.md).
 - Keep existing claims and factual copy.
 - Read [craft-floor.md](craft-floor.md) before editing, look at the rendered result after, then report. The pick was the approval, so there is no review round.
 

@@ -1,6 +1,6 @@
 ---
 name: design
-description: Design direction and visual iteration for frontend work, with a browser preview board. Builds new pages and components with a committed point of view, shows alternative directions or variants as side-by-side live previews the user picks from, then builds the pick. Also critiques and refines existing UI. Use for "design this page", "redesign the hero", "show me some options", "give me variants of the pricing cards", "make this bolder", "calmer", "simpler", "fix the typography", "add color", "fix the layout", "critique this UI", "polish this screen", "this looks generic", or /design. When a request is about dialing in exact values by feel, it offers to hand off to the design-jig skill if that is installed. Do not use for backend work or for refactors that change nothing visible.
+description: Design direction and visual iteration for frontend work, with a browser preview board. Builds new pages and components with a committed point of view, shows alternative directions or variants as side-by-side live previews the user picks from, then builds the pick and records settled direction contracts and decisions in DESIGN.md. Also critiques, refines, and documents existing UI. Use for "design this page", "redesign the hero", "show me some options", "give me variants of the pricing cards", "make this bolder", "calmer", "simpler", "fix the typography", "add color", "fix the layout", "critique this UI", "polish this screen", "this looks generic", "document the design", "update DESIGN.md", or /design. When a request is about dialing in exact values by feel, it offers to hand off to the design-jig skill if that is installed. Do not use for backend work or for refactors that change nothing visible.
 license: Apache-2.0
 compatibility: The preview board needs Node.js 18 or newer and a browser on the same machine. Without them the skill presents options in chat instead.
 metadata:
@@ -31,7 +31,7 @@ Three things make it different from just writing UI code:
 
 Before any design decision:
 
-- Read `DESIGN.md` and `PRODUCT.md` if they exist. `DESIGN.md` wins on visual decisions, `PRODUCT.md` on product facts and voice.
+- Read `DESIGN.md` and `PRODUCT.md` if they exist. `DESIGN.md` wins on visual decisions, `PRODUCT.md` on product facts and voice. Honor any per-surface direction contracts and dated entries in `## Decisions` — do not re-ask or silently undo settled user decisions unless asked.
 - With or without those files, read the real thing: CSS custom properties, the Tailwind or theme config, loaded fonts, two or three representative components. A missing `DESIGN.md` does not mean there is no identity. If the code has a coherent look, that look is the authority.
 - Name the surface's **mode**. It decides how much expression the work can carry:
 
@@ -52,6 +52,7 @@ Pick the mode from the surface, not the product. A developer tool's landing page
 | Options for something that exists ("variants", "alternatives", "try a few") | Variants: at least three takes within the current identity, board, write back | [references/variants.md](references/variants.md) |
 | One named move: bolder, quieter, simpler, typography, color, layout, motion, delight, polish | Move: show at least 3 previews varying the move's dimensions on the board, then apply the pick (direct edit only for objective `polish` or "just do it") | [references/moves.md](references/moves.md) |
 | An opinion: "critique", "review", "what's wrong with this" | Critique: scored review, ranked issues, then ask what to fix | [references/critique.md](references/critique.md) |
+| To record the visual system or direction: "document the design", "create or update DESIGN.md" | Design memory: inspect shipped code and write or update `DESIGN.md` | [references/design-doc.md](references/design-doc.md) |
 | To dial in exact values by feel: "a bit rounder", "find the right green", "play with the spacing" | Offer the design-jig handoff | "Handing off to design-jig" below |
 
 Read [references/craft-floor.md](references/craft-floor.md) immediately before any UI edit, in every flow. Do not load it for planning or critique alone.
@@ -100,7 +101,7 @@ Only show fewer than three options on a choice board if the user explicitly asks
 - The request is precise and has one literal outcome ("make the button 44px tall").
 - An objective `polish` pass fixing clear defects (broken states, contrast, alignment, drift) with no open visual direction.
 - The user explicitly said to just do it without previews, or is clearly not at the keyboard.
-- Critique alone. Nothing changed, so there is nothing to preview.
+- Critique or documenting `DESIGN.md` alone. Nothing visual changed, so there is nothing to preview.
 
 ## After the pick
 
@@ -108,7 +109,8 @@ A pick on the board is the user's approval. Build what they chose and finish:
 
 1. Apply any `suggestion` that came with the pick, then build the option in source.
 2. Verify by looking yourself, at the sizes it ships at. Fix what the preview hid without asking.
-3. `stop` the board and report.
+3. Update `DESIGN.md` if it exists (or create it after a new-world build) with the surface contract, any new tokens, and dated user decisions — see [references/design-doc.md](references/design-doc.md).
+4. `stop` the board and report.
 
 Do not post the result back to the board for a second approval, and do not ask in chat whether it looks right. If the build had to depart from the preview in a way the user would notice (a value changed, an element dropped, a layout that did not survive mobile), say so in the final message. Further changes are a new request from the user.
 
@@ -150,7 +152,7 @@ While a board is open, keep chat short: one line with the URL and what is on the
 When the work is done, the final message has:
 
 1. One line: what is ready and how to open it (dev server URL, command, or file path).
-2. The direction that was built, in a sentence, and which suggestions were applied.
+2. The direction that was built, in a sentence, which suggestions were applied, and whether `DESIGN.md` was created or updated.
 3. What was verified by looking, and at which sizes.
 4. Anything left open: placeholder claims to replace, findings you did not fix, decisions that are the user's.
 
