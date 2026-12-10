@@ -55,6 +55,7 @@ const SCHEMA = {
       fonts: 'array of strings, optional.',
       risk: 'string, optional. The honest tradeoff of this option.',
       notes: 'array of strings, optional. Extra lines such as what was changed since last round.',
+      recommended: 'boolean, optional. True on the single non-reference option the agent recommends.',
       reference: 'boolean, optional. True for a card shown only for comparison (such as "Before"). It cannot be chosen.',
       file: 'preview: path to an HTML file, relative to the payload file. Relative assets next to it are served too.',
       html: 'preview: a complete self-contained HTML document as a string.',
@@ -130,9 +131,11 @@ function loadPayload(file) {
         palette: Array.isArray(o.palette) ? o.palette.filter(str).slice(0, 10) : [],
         fonts: Array.isArray(o.fonts) ? o.fonts.filter(str).slice(0, 6) : [],
         notes: Array.isArray(o.notes) ? o.notes.filter(str).slice(0, 8) : [],
+        recommended: o.recommended === true,
         reference: o.reference === true,
         preview: null,
       };
+      if (opt.recommended && opt.reference) errs.push(`${at} cannot be both recommended and a reference`);
       const k = kinds[0];
       if (k === 'file' || k === 'image') {
         if (!str(o[k])) errs.push(`${at}.${k} must be a path`);
@@ -158,6 +161,7 @@ function loadPayload(file) {
     });
   }
   if (options.length && options.every((o) => o.reference)) errs.push('at least one option must not be a reference');
+  if (options.filter((o) => o.recommended).length > 1) errs.push('at most one option can be recommended');
   if (errs.length) throw new Error('invalid payload:\n- ' + errs.join('\n- '));
   return {
     baseDir,

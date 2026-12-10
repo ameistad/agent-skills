@@ -2,7 +2,7 @@
 
 A design skill that works like a studio review. The agent decides a direction before it writes code, shows you real options side by side in your browser, and builds the one you pick.
 
-- **Preview board.** By default, every design task — new pages, extensions, variants, and visual moves — opens a board with at least three live, scrollable previews and a desktop/mobile toggle before touching source. Choose one, send notes for another round, or ask for different options.
+- **Preview board.** By default, every design task — new pages, extensions, variants, and visual moves — opens a board with at least three live, scrollable previews, a clear `Recommended` badge on the agent's pick, and a desktop/mobile toggle before touching source. Choose one, send notes for another round, or ask for different options.
 - **Your pick is the approval.** Choose a preview and the agent builds it, checks it in the browser itself, and reports. There is no second round to approve the result unless you ask for one.
 - **Direction from the subject.** New work starts from the product's own world instead of the looks every AI-built page converges on.
 - **Named moves.** Bolder, quieter, distill, typeset, colorize, layout, animate, delight, polish.

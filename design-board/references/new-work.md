@@ -53,7 +53,7 @@ Always show **at least three** non-reference directions on the board (three by d
 
 Write one preview per direction, following [board.md](board.md): the real first viewport and the start of the section below it, real content, each in its own palette and type, committed all the way. Fairness between cards means equal fidelity, each in its own grammar. It does not mean equally unfinished.
 
-Each card carries: `name`, `summary` (the thesis in a sentence), `palette`, `fonts`, and `risk` (the honest tradeoff, including "this is the familiar one" when that is true).
+Each card carries: `name`, `summary` (the thesis in a sentence), `palette`, `fonts`, and `risk` (the honest tradeoff, including "this is the familiar one" when that is true). Set `"recommended": true` on your first-choice direction so the user can see which one you recommend at a glance.
 
 If the user asks for the safe option, give them the category standard played straight and at full quality, without irony and without a smuggled quirk. Familiar and effective is a legitimate choice. It is theirs to make, never yours to recommend, and it never softens the other cards.
 

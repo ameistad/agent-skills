@@ -88,7 +88,7 @@ Read [references/board.md](references/board.md) before the first board of a sess
 
 **When to open a board (default: at least three previews)**
 
-Always default to opening a board with **at least three** non-reference options (excluding any "Current" / "Before" reference card) before editing source:
+Always default to opening a board with **at least three** non-reference options (excluding any "Current" / "Before" reference card) before editing source, and mark the single option you recommend with `"recommended": true`:
 
 - New work (new world, new surface, or extension): always, with at least three directions or structures.
 - Variants or options on an existing element: always, with at least three takes.
@@ -160,4 +160,4 @@ For a critique, the report format is in [references/critique.md](references/crit
 
 ## If the board cannot run
 
-`start` exits with code 2 when Node.js is missing or the server cannot bind a port. Do not retry. Say in one line that the preview board is unavailable, then present the same options in chat: a name, a two-sentence description, the palette as hex values, and the tradeoff for each, plus the path of each preview file so the user can open it directly. Ask which one to build and what to change. The rest of the flow is unchanged.
+`start` exits with code 2 when Node.js is missing or the server cannot bind a port. Do not retry. Say in one line that the preview board is unavailable, then present the same options in chat: a name (clearly marking your recommended option), a two-sentence description, the palette as hex values, and the tradeoff for each, plus the path of each preview file so the user can open it directly. Ask which one to build and what to change. The rest of the flow is unchanged.

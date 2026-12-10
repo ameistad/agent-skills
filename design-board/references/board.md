@@ -40,6 +40,7 @@ One JSON file per round. `bash <skill-path>/scripts/board.sh schema` prints the 
     {
       "id": "ledger",
       "name": "Ledger",
+      "recommended": true,
       "summary": "One table, plans as columns, the differences in the rows. Reads like a comparison because it is one.",
       "axis": "Layout topology",
       "palette": ["#101418", "#f3efe6", "#c8402a"],
@@ -55,6 +56,7 @@ One JSON file per round. `bash <skill-path>/scripts/board.sh schema` prints the 
 - **`viewport`**: `desktop` (1280 by 800), `mobile` (390 by 844), or `{"width": n, "height": n}`. Choose the size the surface is mostly used at. The user can toggle between desktop and mobile on the board.
 - **`options`**: one to six. For `directions` and `variants` rounds, default to **at least three** non-reference options (excluding any `"reference": true` card) — only show fewer if the user explicitly asks. One option invites a rubber stamp, and more than four stops being a choice. `review` rounds use one result card (plus an optional `"Before"` reference card).
 - **Each option** has `id`, `name`, and at most one preview: `file` (an HTML file next to the payload), `html` (a full document as a string), `url` (an http address, usually the dev server), or `image`. Set `"reference": true` on a card that is only there for comparison.
+- **`recommended`**: set `"recommended": true` on the single non-reference option you recommend on every `directions` and `variants` board. The board highlights that card and shows a `Recommended` badge on the card and in the expanded lightbox. At most one option may be marked recommended, and never on a `"reference": true` card or on `review` rounds.
 - **`summary`** is the idea in one or two sentences. Name what the option does, not a mood. "Plans as columns in one table" is a summary. "Clean and modern" is not.
 - **`risk`** is the honest tradeoff. Every real option has one. If you cannot name it, you have not thought about the option yet.
 
@@ -65,7 +67,7 @@ A preview is a real rendered page, not a wireframe and not a description.
 - **Self-contained HTML.** One file per option, with its CSS inline or in a file beside it. Fonts may load from a CDN. No build step.
 - **Real content.** The product's actual name, copy, numbers, and labels. Lorem ipsum makes every option look the same.
 - **Show the decision in context.** For a whole page, render the first viewport and the start of what follows. For a component, render it inside a slice of its real surroundings so scale and neighbors are honest.
-- **Equal fidelity.** Every option gets the same care. A polished favorite next to two sketches is a choice already made for the user.
+- **Equal fidelity.** Every option gets the same care. Mark your favorite explicitly with `"recommended": true` — never by shipping one polished option next to two sketches.
 - **Use the project's own tokens** when the work sits inside an existing identity: copy the real custom properties, fonts, and spacing values into the preview. For a running app, you can also link the dev server's compiled stylesheet by URL.
 - **Works at both frame sizes.** The user will flip the mobile toggle.
 - **Apply the craft floor while writing.** Contrast, spacing, and type rules apply to previews too. Full verification happens once, on the option that gets built.
@@ -157,5 +159,5 @@ When `start` exits 2, or you are in an environment with no browser on the same m
 
 1. Say in one line that the preview board is not available here.
 2. Still write the preview files. Give the user each file's full path so they can open it.
-3. Present the options in chat: name, summary, palette, tradeoff. If a structured question tool is available, use it with one choice per option.
+3. Present the options in chat: name (clearly marking your recommended option), summary, palette, tradeoff. If a structured question tool is available, use it with one choice per option and put the recommended option first with `(Recommended)`.
 4. Ask for a choice and for changes in the same message. Treat the reply exactly like a board answer.
