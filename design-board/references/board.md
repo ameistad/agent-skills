@@ -54,6 +54,7 @@ One JSON file per round. `bash <skill-path>/scripts/board.sh schema` prints the 
 
 - **`kind`**: `directions` (new work), `variants` (takes on an existing element), or `review` (the built result, only when the user asks to see it on the board).
 - **`viewport`**: `desktop` (1280 by 800), `mobile` (390 by 844), or `{"width": n, "height": n}`. Choose the size the surface is mostly used at. The user can toggle between desktop and mobile on the board.
+- **`states`**: optional array of up to 8 state names (for example `["default", "empty", "loading", "error"]`). When present with two or more entries, the board shows a state switcher in the toolbar and sets `document.documentElement.dataset.state` on every preview iframe (`file` and `html` previews receive a tiny automatic bridge; style states in CSS with `html[data-state="empty"] ...`). Ideal for `Operate` surfaces.
 - **`options`**: one to six. For `directions` and `variants` rounds, default to **at least three** non-reference options (excluding any `"reference": true` card) — only show fewer if the user explicitly asks. One option invites a rubber stamp, and more than four stops being a choice. `review` rounds use one result card (plus an optional `"Before"` reference card).
 - **Each option** has `id`, `name`, and at most one preview: `file` (an HTML file next to the payload), `html` (a full document as a string), `url` (an http address, usually the dev server), or `image`. Set `"reference": true` on a card that is only there for comparison.
 - **`recommended`**: set `"recommended": true` on the single non-reference option you recommend on every `directions` and `variants` board. The board highlights that card and shows a `Recommended` badge on the card and in the expanded lightbox. At most one option may be marked recommended, and never on a `"reference": true` card or on `review` rounds.
@@ -68,8 +69,10 @@ A preview is a real rendered page, not a wireframe and not a description.
 - **Real content.** The product's actual name, copy, numbers, and labels. Lorem ipsum makes every option look the same.
 - **Show the decision in context.** For a whole page, render the first viewport and the start of what follows. For a component, render it inside a slice of its real surroundings so scale and neighbors are honest.
 - **Equal fidelity.** Every option gets the same care. Mark your favorite explicitly with `"recommended": true` — never by shipping one polished option next to two sketches.
-- **Use the project's own tokens** when the work sits inside an existing identity: copy the real custom properties, fonts, and spacing values into the preview. For a running app, you can also link the dev server's compiled stylesheet by URL.
-- **Works at both frame sizes.** The user will flip the mobile toggle.
+- **Use the project's own tokens** when the work sits inside an existing identity: run `bash <skill-path>/scripts/board.sh tokens <project-dir> --out "$BOARD_DIR/base.css"` and add `<link rel="stylesheet" href="base.css">` to each preview so every option shares the exact CSS custom properties and fonts without duplicating CSS. For a running app, you can also link the dev server's compiled stylesheet by URL.
+- **Author previews in parallel when possible.** If your harness supports parallel subagents, generate the three independent preview HTML files concurrently to cut wait time.
+- **Run a quick static check before opening.** Run `bash <skill-path>/scripts/board.sh check "$BOARD_DIR" --no-drift` to catch banned kickers, missing `alt`, contrast issues, or default AI fonts before the user sees the board.
+- **Works at both frame sizes.** The user will flip the mobile toggle, and may also toggle Squint (blur) and Grayscale in the toolbar to inspect hierarchy.
 - **Apply the craft floor while writing.** Contrast, spacing, and type rules apply to previews too. Full verification happens once, on the option that gets built.
 
 Do not screenshot and QA every option before showing it. The board is the review channel. Write the options, post them, and let the user look.
@@ -82,6 +85,8 @@ bash <skill-path>/scripts/board.sh wait   [--timeout <seconds>]
 bash <skill-path>/scripts/board.sh update --payload <file>
 bash <skill-path>/scripts/board.sh status
 bash <skill-path>/scripts/board.sh stop   [--message "<text shown on the closed board>"]
+bash <skill-path>/scripts/board.sh check  <path...> [--design-md <file>] [--no-drift]
+bash <skill-path>/scripts/board.sh tokens <project-dir> --out <file>
 ```
 
 All commands print one line of JSON. With one board running you never need `--key`. With several, pass the `key` that `start` printed.
@@ -116,7 +121,7 @@ Never start a second board while one is waiting on the same decision, and never 
  "suggestion":"use the red from Poster for the selected plan","notes":{"poster":"too loud for us"},"viewport":"desktop"}
 ```
 
-- **`pick`**: build `optionId`. The pick is the approval: after building, `stop` the board and report, with no review round. The `suggestion` is a set of tweaks to that option. Notes on the other options are still useful: they say what to avoid. Read the whole answer before writing code.
+- **`pick`**: build `optionId`. The pick is the approval: after building, `stop` the board and report, with no review round. If `fromRound` is present, the user flipped back in round history and chose an option from that earlier round—build that round's option, not the latest round's. The `suggestion` is a set of tweaks to that option. Notes on the other options are still useful: they say what to avoid. Read the whole answer before writing code.
 - **`revise`**: the user wants another round before choosing. Apply the suggestion and per-option notes, then `update` with a new payload. Keep the options the user did not criticize, change the ones they did, and say what changed in each option's `notes`. If the suggestion asks to combine options ("the layout of A with the colors of C"), make that combination one of the new options and name it plainly.
 - **`reroll`**: none of these. Deal a fresh set. Options already shown are spent and never come back, including in disguise. If there is a `suggestion`, it is a steer for the new set. After two rerolls in a row, stop and ask in chat what quality is missing. More options will not find it.
 

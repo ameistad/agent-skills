@@ -39,4 +39,4 @@ Changes: the text was rewritten, shortened, and merged with the material above.
 
 ## Original to this skill
 
-`scripts/board.sh`, `scripts/board.mjs`, `assets/board.html`, and `references/board.md`.
+`scripts/board.sh`, `scripts/board.mjs`, `scripts/check.mjs`, `scripts/tokens.mjs`, `assets/board.html`, and `references/board.md`.

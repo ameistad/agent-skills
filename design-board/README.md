@@ -2,14 +2,15 @@
 
 A design skill that works like a studio review. The agent decides a direction before it writes code, shows you real options side by side in your browser, and builds the one you pick.
 
-- **Preview board.** By default, every design task — new pages, extensions, variants, and visual moves — opens a board with at least three live, scrollable previews, a clear `Recommended` badge on the agent's pick, and a desktop/mobile toggle before touching source. Choose one, send notes for another round, or ask for different options.
+- **Preview board.** By default, every design task — new pages, extensions, variants, and visual moves — opens a board with at least three live, scrollable previews, a clear `Recommended` badge on the agent's pick, a desktop/mobile toggle, Squint & Grayscale inspection toggles, UI state switching (`default`/`empty`/`loading`/`error`), mix-and-match suggestion chips, and round history before touching source.
 - **Your pick is the approval.** Choose a preview and the agent builds it, checks it in the browser itself, and reports. There is no second round to approve the result unless you ask for one.
 - **Direction from the subject.** New work starts from the product's own world instead of the looks every AI-built page converges on.
-- **Named moves.** Bolder, quieter, distill, typeset, colorize, layout, animate, delight, polish.
-- **Critique.** A scored review with ranked issues and a plan.
+- **Named moves.** Bolder, quieter, distill, typeset, colorize, layout, animate, delight, clarify, harden, polish.
+- **Zero-dependency static checks & token extraction.** `board.sh check` catches AI-slop patterns, a11y/contrast issues, and `DESIGN.md` drift deterministically; `board.sh tokens` extracts project CSS variables and fonts into a shared `base.css` for previews.
+- **Critique.** A scored review combining design judgment with deterministic mechanical checks.
 - **Cross-session memory.** Records visual identity, per-surface direction contracts, and dated user decisions in `DESIGN.md` so future sessions stay consistent without extra dotfolders or duplicate JSON files.
 
-The board is one zero-dependency Node script. It installs nothing into your project and writes its files to a temp folder.
+All scripts are zero-dependency Node.js. Nothing is installed into your project and preview files stay in a temp folder.
 
 ## Installation
 
@@ -52,6 +53,8 @@ bash scripts/board.sh start --payload round.json --open
 bash scripts/board.sh wait                         # prints the answer as JSON
 bash scripts/board.sh update --payload round-2.json
 bash scripts/board.sh stop
+bash scripts/board.sh check src/                   # static craft-floor, a11y & DESIGN.md drift check
+bash scripts/board.sh tokens . --out /tmp/base.css # extract CSS custom properties & fonts
 ```
 
 The server listens on 127.0.0.1 only, behind a random key in the URL, and shuts down after four hours without activity.

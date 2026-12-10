@@ -45,6 +45,7 @@ const SCHEMA = {
   viewport: '"desktop" (1280x800, default) | "mobile" (390x844) | {"width": n, "height": n}. The frame every preview renders in.',
   pickLabel: 'string, optional. Overrides the label of the per-card choose button.',
   allowReroll: 'boolean, optional. Default true, false for kind "review".',
+  states: 'array of strings, optional. Up to 8 UI states to toggle on preview iframes (e.g. ["default", "empty", "loading", "error"]). Sets document.documentElement.dataset.state.',
   options: [
     {
       id: 'string, required, unique, letters digits - _ only.',
@@ -162,6 +163,19 @@ function loadPayload(file) {
   }
   if (options.length && options.every((o) => o.reference)) errs.push('at least one option must not be a reference');
   if (options.filter((o) => o.recommended).length > 1) errs.push('at most one option can be recommended');
+  let states = [];
+  if (raw.states != null) {
+    if (!Array.isArray(raw.states)) errs.push('states must be an array of strings');
+    else {
+      const seenStates = new Set();
+      for (const s of raw.states) {
+        if (!str(s) || s.trim().length > 30) { errs.push('each state must be a non-empty string (max 30 chars)'); break; }
+        const clean = s.trim();
+        if (!seenStates.has(clean)) { seenStates.add(clean); states.push(clean); }
+      }
+      if (states.length > 8) states = states.slice(0, 8);
+    }
+  }
   if (errs.length) throw new Error('invalid payload:\n- ' + errs.join('\n- '));
   return {
     baseDir,
@@ -170,6 +184,7 @@ function loadPayload(file) {
       viewport, viewportName,
       pickLabel: str(raw.pickLabel) ? raw.pickLabel : (kind === 'review' ? 'Approve' : 'Choose this'),
       allowReroll: typeof raw.allowReroll === 'boolean' ? raw.allowReroll : kind !== 'review',
+      states,
       options,
     },
   };
@@ -330,20 +345,35 @@ function cmdServe(args) {
   let lastActivity = Date.now();
   let port = 0;
 
-  const publicBoard = () => {
-    const { board } = rounds.get(round);
+  const STATE_BRIDGE = '<script>(function(){var s=new URLSearchParams(location.search).get("state");if(s)document.documentElement.dataset.state=s;window.addEventListener("message",function(e){if(e.data&&e.data.type==="design-board:state"&&typeof e.data.state==="string"){document.documentElement.dataset.state=e.data.state;}});})();</script>';
+
+  const injectStateBridge = (html, hasStates) => {
+    if (!hasStates) return html;
+    if (/<\/head>/i.test(html)) return html.replace(/<\/head>/i, STATE_BRIDGE + '</head>');
+    if (/<body[^>]*>/i.test(html)) return html.replace(/<body[^>]*>/i, (m) => m + STATE_BRIDGE);
+    return STATE_BRIDGE + html;
+  };
+
+  const publicBoardFor = (r) => {
+    const entry = rounds.get(r);
+    if (!entry) return null;
+    const { board } = entry;
     return {
       ...board,
       options: board.options.map((o) => {
         let preview = null;
-        if (o.preview?.kind === 'file') preview = { kind: 'frame', src: `files/${round}/${encodeURI(o.preview.rel)}`, sandbox: true };
-        else if (o.preview?.kind === 'html') preview = { kind: 'frame', src: `inline/${round}/${o.id}`, sandbox: true };
+        if (o.preview?.kind === 'file') preview = { kind: 'frame', src: `files/${r}/${encodeURI(o.preview.rel)}`, sandbox: true };
+        else if (o.preview?.kind === 'html') preview = { kind: 'frame', src: `inline/${r}/${o.id}`, sandbox: true };
         else if (o.preview?.kind === 'url') preview = { kind: 'frame', src: o.preview.url, sandbox: false };
-        else if (o.preview?.kind === 'image') preview = { kind: 'image', src: `files/${round}/${encodeURI(o.preview.rel)}` };
+        else if (o.preview?.kind === 'image') preview = { kind: 'image', src: `files/${r}/${encodeURI(o.preview.rel)}` };
         return { ...o, preview };
       }),
     };
   };
+
+  const roundList = () => Array.from(rounds.entries()).map(([r, e]) => ({
+    round: r, title: e.board.title, kind: e.board.kind, optionCount: e.board.options.length,
+  }));
 
   const send = (res, code, body, headers = {}) => {
     const data = typeof body === 'string' || Buffer.isBuffer(body) ? body : JSON.stringify(body);
@@ -434,15 +464,25 @@ function cmdServe(args) {
       }
       if (rest === 'state' && req.method === 'GET') {
         pageSeenAt = Date.now();
-        return send(res, 200, { round, status, board: publicBoard(), closeMessage, lastAnswer });
+        return send(res, 200, { round, rounds: roundList(), status, board: publicBoardFor(round), closeMessage, lastAnswer });
+      }
+      if (rest.startsWith('round/') && req.method === 'GET') {
+        const rNum = Number(rest.slice(6));
+        const b = publicBoardFor(rNum);
+        if (!b) return send(res, 404, { error: 'not found' });
+        return send(res, 200, { round: rNum, board: b });
       }
       if (rest === 'answer' && req.method === 'POST') {
         if (req.headers['x-design-board'] !== '1' || !String(req.headers['content-type'] || '').startsWith('application/json')) return send(res, 403, { message: 'forbidden' });
         const body = await readBody(req);
-        if (status !== 'open' || body.round !== round) return send(res, 409, { message: 'This round is no longer open. The board will refresh.' });
-        const { board } = rounds.get(round);
         const action = body.action;
         if (!['pick', 'revise', 'reroll'].includes(action)) return send(res, 400, { message: 'unknown action' });
+        const targetRound = Number(body.round);
+        const allowEarlier = action === 'pick' && rounds.has(targetRound);
+        if (status !== 'open' || (!allowEarlier && targetRound !== round)) {
+          return send(res, 409, { message: 'This round is no longer open. The board will refresh.' });
+        }
+        const { board } = rounds.get(allowEarlier ? targetRound : round);
         const option = board.options.find((o) => o.id === body.optionId) || null;
         if (action === 'pick' && (!option || option.reference)) return send(res, 400, { message: 'unknown option' });
         if (action === 'reroll' && !board.allowReroll) return send(res, 400, { message: 'not available on this board' });
@@ -459,8 +499,10 @@ function cmdServe(args) {
           type: 'answer', round, action,
           optionId: action === 'pick' ? option.id : null,
           optionName: action === 'pick' ? option.name : null,
+          ...(action === 'pick' && targetRound !== round ? { fromRound: targetRound } : {}),
           suggestion, notes,
           viewport: typeof body.viewport === 'string' ? body.viewport.slice(0, 20) : board.viewportName,
+          ...(typeof body.activeState === 'string' && body.activeState ? { activeState: body.activeState.slice(0, 30) } : {}),
         };
         status = 'answered'; pending = answer; lastAnswer = answer;
         send(res, 200, { ok: true });
@@ -472,7 +514,8 @@ function cmdServe(args) {
         const entry = rounds.get(Number(r));
         const opt = entry?.board.options.find((o) => o.id === id);
         if (opt?.preview?.kind !== 'html') return send(res, 404, { error: 'not found' });
-        return send(res, 200, opt.preview.html, { 'content-type': 'text/html; charset=utf-8' });
+        const html = injectStateBridge(opt.preview.html, (entry.board.states || []).length > 0);
+        return send(res, 200, html, { 'content-type': 'text/html; charset=utf-8' });
       }
       if (rest.startsWith('files/') && req.method === 'GET') {
         const parts = rest.split('/');
@@ -484,7 +527,12 @@ function cmdServe(args) {
         let real;
         try { real = fs.realpathSync(target); } catch { return send(res, 404, { error: 'not found' }); }
         if (!isInside(entry.baseDir, real) || !fs.statSync(real).isFile()) return send(res, 404, { error: 'not found' });
-        const type = MIME[path.extname(real).toLowerCase()] || 'application/octet-stream';
+        const ext = path.extname(real).toLowerCase();
+        const type = MIME[ext] || 'application/octet-stream';
+        if ((ext === '.html' || ext === '.htm') && (entry.board.states || []).length > 0) {
+          const html = injectStateBridge(fs.readFileSync(real, 'utf8'), true);
+          return send(res, 200, html, { 'content-type': type, 'access-control-allow-origin': '*' });
+        }
         res.writeHead(200, {
           'content-type': type, 'cache-control': 'no-store', 'x-content-type-options': 'nosniff',
           'access-control-allow-origin': '*', // sandboxed previews have an opaque origin; fonts and modules need CORS

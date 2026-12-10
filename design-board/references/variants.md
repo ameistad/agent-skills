@@ -19,6 +19,8 @@ For "show me options for the pricing cards", "three takes on this hero", "try a 
 | arrangement and spacing words | layout |
 | motion words | animate |
 | playful words | delight |
+| copy, wording, labels, microcopy | clarify |
+| edge cases, empty/loading/error states, stress | harden |
 
 Wording that carries intent but no move ("make it feel like a bank", "warmer", "more premium") is freeform: use it as the prompt. If a move fits and extra intent rides along ("bolder, but keep it monochrome"), use the move with the rest as the prompt.
 
@@ -71,7 +73,7 @@ Follow [board.md](board.md), section 3, plus:
 
 - Each variant is a **complete replacement** of the element, not a CSS patch described in words.
 - Render it inside a slice of its real page: the section above and below, the real container width, the real background. An element floating on white lies about scale and contrast.
-- Use the project's real tokens, fonts, and copy. Do not rewrite factual copy to make a layout work. If a variant needs different words, say so in its `risk`.
+- Use the project's real tokens, fonts, and copy. Run `bash <skill-path>/scripts/board.sh tokens <project-dir> --out "$BOARD_DIR/base.css"` and link `base.css` from every preview so tokens stay identical without duplicating CSS. Do not rewrite factual copy to make a layout work. If a variant needs different words, say so in its `risk`.
 - Set `axis` on each option so the user sees what differs.
 - Mark the single variant you recommend with `"recommended": true` (never on the `"Current"` reference card).
 - If you can capture the current state, include it as a card marked `"reference": true` and named "Current".

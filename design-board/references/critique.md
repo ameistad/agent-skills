@@ -24,7 +24,7 @@ Mechanical findings anchor judgment, so the design review comes first and is don
   - *Stress tester:* long names, empty data, double clicks, the back button.
   - *Distracted mobile user:* one thumb, interruptions, poor connection.
 
-**B. Mechanical checks.** Evidence you can count:
+**B. Mechanical checks.** Evidence you can count. Run `bash <skill-path>/scripts/board.sh check <target>` first to get deterministic counts, file locations, WCAG contrast pairs, and `DESIGN.md` token drift, then supplement by inspecting the live page:
 
 - Contrast of text, controls, and focus indicators in the states you can reach.
 - Heading order, landmarks, labels, alt text, focus visibility, and tab order.
@@ -68,7 +68,7 @@ Be honest. A 4 means genuinely excellent, and most real interfaces land between 
 - **[P0 to P3] What:** the problem, named plainly. "The submit button", not "some elements".
 - **Why it matters:** the cost to the user or the goal.
 - **Fix:** concrete.
-- **Move:** which flow addresses it (bolder, quieter, distill, typeset, colorize, layout, animate, delight, polish, or new work).
+- **Move:** which flow addresses it (bolder, quieter, distill, typeset, colorize, layout, animate, delight, clarify, harden, polish, or new work).
 
 | Priority | Meaning |
 |---|---|

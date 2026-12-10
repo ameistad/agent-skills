@@ -67,4 +67,4 @@ If the project already has a `DESIGN.md` in another format (for example, with YA
 
 - **Decisions are settled.** Do not undo, question, or re-ask a dated entry in `## Decisions` unless the user explicitly asks to revisit it.
 - **Surface contracts govern refinements.** When refining or extending a surface listed under `## Surfaces`, keep its `THESIS` and `WORLD` intact. A redesign replaces them.
-- **Code still wins on drift.** If `DESIGN.md` and the shipped code disagree on a token value or font, note the discrepancy and ask or update `DESIGN.md` rather than silently copying stale values.
+- **Code still wins on drift.** Run `bash <skill-path>/scripts/board.sh check <src>` (which checks `DESIGN.md` colors against scanned code automatically) when reading the room. If `DESIGN.md` and the shipped code disagree on a token value or font, note the discrepancy and ask or update `DESIGN.md` rather than silently copying stale values.

@@ -51,7 +51,7 @@ Every direction must be viable before it reaches the board: every claim true, a 
 
 Always show **at least three** non-reference directions on the board (three by default, up to six if the user asks for more). Do not present the three you rank highest. Your ranking is where the sameness comes from. From your seven, take your first choice, then pick the other two at random from the rest (roll for it, for example `echo $((RANDOM % 6))`), and replace a pick only if it fails the viability test above.
 
-Write one preview per direction, following [board.md](board.md): the real first viewport and the start of the section below it, real content, each in its own palette and type, committed all the way. Fairness between cards means equal fidelity, each in its own grammar. It does not mean equally unfinished.
+Write one preview per direction, following [board.md](board.md): the real first viewport and the start of the section below it, real content, each in its own palette and type, committed all the way. Fairness between cards means equal fidelity, each in its own grammar. It does not mean equally unfinished. When your harness supports parallel subagents, author the three independent preview files concurrently to cut wait time. For `Operate` surfaces, add `"states": ["default", "empty", "loading", "error"]` to the payload when showing how key states behave helps the user decide.
 
 Each card carries: `name`, `summary` (the thesis in a sentence), `palette`, `fonts`, and `risk` (the honest tradeoff, including "this is the familiar one" when that is true). Set `"recommended": true` on your first-choice direction so the user can see which one you recommend at a glance.
 
