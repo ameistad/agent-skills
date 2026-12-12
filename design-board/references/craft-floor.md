@@ -66,6 +66,20 @@ Words are in a design to make it easier to understand and use. They are content,
 - **Plain verbs, sentence case, no filler.** Each written element does one job.
 - **Do not add labels above content that the content already explains.**
 
+## Check the built page
+
+On a redesign, first capture the current page for comparison. Record the main action, content and states that must survive. After any build, inspect the actual route at desktop, tablet and phone widths. For a served page that works signed out, run this with its URL and a temporary directory outside the project.
+
+```bash
+bash <skill-path>/scripts/board.sh inspect http://localhost:5173/orders --out "$(mktemp -d)"
+```
+
+1. Open the PNGs listed in the JSON. Confirm they show the intended content. Check the alignment of adjacent sections, the subject of each image crop, and whether the primary action is easy to find. Review each finding at its reported width. `ok` tells you the run completed. A zero count still requires a visual check.
+2. In a live browser, scroll through the rest of the page. Wait for real data and entrances to settle. Try the main action by keyboard, test relevant states and temporarily double the longest heading or label. Check either side of any breakpoint where the layout changes. Restore the copy.
+3. Fix confirmed defects within scope and repeat the affected checks. For redesigns compare with the baseline for lost content or behavior. Report unresolved issues, unverified states and the actual sizes inspected.
+
+The command uses a fresh Chrome, Chromium or Edge profile. If the browser is unavailable, the route needs authentication or the capture only shows a loading state, do these checks in the available browser session. If you cannot render the page, run the static checks and say what remains unverified.
+
 ## Before you call it done
 
 Look in the mirror and remove one accessory: find the decoration that serves nothing in the brief and cut it.

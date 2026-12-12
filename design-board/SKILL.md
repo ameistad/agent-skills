@@ -2,10 +2,10 @@
 name: design-board
 description: Design direction and visual iteration for frontend work, with a browser preview board. Builds new pages and components with a committed point of view, shows alternative directions or variants as side-by-side live previews the user picks from, then builds the pick and records settled direction contracts and decisions in DESIGN.md. Also critiques, refines, hardens, clarifies copy, and documents existing UI. Use for "design this page", "redesign the hero", "show me some options", "give me variants of the pricing cards", "make this bolder", "calmer", "simpler", "fix the typography", "add color", "fix the layout", "harden edge cases", "clarify the copy", "critique this UI", "polish this screen", "this looks generic", "document the design", "update DESIGN.md", or /design-board. When a request is about dialing in exact values by feel, it offers to hand off to the design-jig skill if that is installed. Do not use for backend work or for refactors that change nothing visible.
 license: Apache-2.0
-compatibility: The preview board needs Node.js 18 or newer and a browser on the same machine. Without them the skill presents options in chat instead.
+compatibility: The preview board needs Node.js 18 or newer and a browser on the same machine. Without them the skill presents options in chat instead. The optional inspect command uses Chrome, Chromium or Edge.
 metadata:
   author: ameistad
-  version: "1.0.0"
+  version: "1.1.0"
 ---
 
 # Design Board
@@ -65,15 +65,17 @@ If two flows fit, ask once. If the request is `/design-board` with nothing else,
 - **Refinement preserves. Redesign replaces.** Refining keeps the existing identity, copy, and behavior, and touches only the named target. A redesign keeps product truth and function but treats the old look as evidence, not authority. Never land in between by polishing a look the user asked to replace.
 - **Scope is literal.** "Make the hero bolder" does not restyle the nav. If the existing system cannot express what is asked, name the exact addition you need and ask.
 - **Do not invent facts.** Authoring demo content is fine and expected. Prices, customers, benchmarks, testimonials, and capabilities are claims: use real ones or label placeholders clearly and list them at the end.
-- **Verify by looking.** Judge the rendered result at the sizes it ships at, not the code. Take screenshots when a browser tool is available and batch your fixes between looks.
+- **Capture the baseline.** Before redesigning an existing page, look at the rendered route and record what needs to keep working.
+- **Verify by looking.** Follow the rendered checks in [references/craft-floor.md](references/craft-floor.md) on the built page. Compare desktop, tablet and phone layouts, fix confirmed defects and recheck. Report any limits on verification.
 
 ## The preview board
 
-The board is a local page that shows up to six options as scaled, scrollable previews with a description, palette, and tradeoff for each. The user can switch between desktop and mobile frames, toggle UI states (when `states` is set), run squint and grayscale checks, browse earlier rounds, expand any option, leave a note per option, mix attributes across options in the suggestion box, and then do one of three things. You get the result as JSON.
+The board is a local page that shows up to six options as scaled, scrollable previews with a description, palette, and tradeoff for each. The user can switch between desktop, tablet and mobile frames, toggle UI states (when `states` is set), run squint and grayscale checks, browse earlier rounds, expand any option, leave a note per option, mix attributes across options in the suggestion box, and then do one of three things. You get the result as JSON.
 
 ```bash
 bash <skill-path>/scripts/board.sh tokens <project-dir> --out <dir>/base.css  # optional: share real tokens across previews
 bash <skill-path>/scripts/board.sh check <path>                               # static craft-floor, a11y & DESIGN.md drift check
+bash <skill-path>/scripts/board.sh inspect <url> --out <dir>                  # check the running page and capture three sizes
 bash <skill-path>/scripts/board.sh start --payload <dir>/round-1.json --open  # prints {url, key}
 bash <skill-path>/scripts/board.sh wait                                       # blocks until the user answers
 bash <skill-path>/scripts/board.sh update --payload <dir>/round-2.json        # next round, same tab

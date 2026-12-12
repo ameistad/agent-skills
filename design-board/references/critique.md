@@ -10,7 +10,7 @@ Pin "the homepage" or "this modal" to a concrete file or URL. Prefer a source pa
 
 Mechanical findings anchor judgment, so the design review comes first and is done without them.
 
-**A. Design review.** Read the source and look at the rendered page (desktop and mobile) when a browser tool is available. If you can spawn a subagent, give it this section and the target and let it run in a fresh context while you do B. Otherwise do A fully before starting B.
+**A. Design review.** Read the source and look at the rendered page (desktop, tablet and mobile) when a browser tool is available. If you can spawn a subagent, give it this section and the target and let it run in a fresh context while you do B. Otherwise do A fully before starting B.
 
 - **Specificity.** Is the composition and visual language grounded in this product, or could an unrelated product use it unchanged? Decide this first.
 - **The whole design:** hierarchy, information architecture, emotional fit, discoverability, composition, typography, color, states, copy, edge cases.
@@ -24,7 +24,7 @@ Mechanical findings anchor judgment, so the design review comes first and is don
   - *Stress tester:* long names, empty data, double clicks, the back button.
   - *Distracted mobile user:* one thumb, interruptions, poor connection.
 
-**B. Mechanical checks.** Evidence you can count. Run `bash <skill-path>/scripts/board.sh check <target>` first to get deterministic counts, file locations, WCAG contrast pairs, and `DESIGN.md` token drift, then supplement by inspecting the live page:
+**B. Mechanical checks.** Evidence you can count. For source files run `bash <skill-path>/scripts/board.sh check <path>` for counts, file locations, contrast pairs and `DESIGN.md` token drift. For a running page accessible without signing in, run `bash <skill-path>/scripts/board.sh inspect <url>` and verify the findings at the reported widths. Supplement both with live inspection.
 
 - Contrast of text, controls, and focus indicators in the states you can reach.
 - Heading order, landmarks, labels, alt text, focus visibility, and tab order.

@@ -53,7 +53,7 @@ One JSON file per round. `bash <skill-path>/scripts/board.sh schema` prints the 
 ```
 
 - **`kind`**: `directions` (new work), `variants` (takes on an existing element), or `review` (the built result, only when the user asks to see it on the board).
-- **`viewport`**: `desktop` (1280 by 800), `mobile` (390 by 844), or `{"width": n, "height": n}`. Choose the size the surface is mostly used at. The user can toggle between desktop and mobile on the board.
+- **`viewport`**: `desktop` (1280 by 800), `tablet` (768 by 1024), `mobile` (390 by 844), or `{"width": n, "height": n}`. Choose the size the surface is mostly used at. The user can switch between desktop, tablet and mobile on the board.
 - **`states`**: optional array of up to 8 state names (for example `["default", "empty", "loading", "error"]`). When present with two or more entries, the board shows a state switcher in the toolbar and sets `document.documentElement.dataset.state` on every preview iframe (`file` and `html` previews receive a tiny automatic bridge; style states in CSS with `html[data-state="empty"] ...`). Ideal for `Operate` surfaces.
 - **`options`**: one to six. For `directions` and `variants` rounds, default to **at least three** non-reference options (excluding any `"reference": true` card) — only show fewer if the user explicitly asks. One option invites a rubber stamp, and more than four stops being a choice. `review` rounds use one result card (plus an optional `"Before"` reference card).
 - **Each option** has `id`, `name`, and at most one preview: `file` (an HTML file next to the payload), `html` (a full document as a string), `url` (an http address, usually the dev server), or `image`. Set `"reference": true` on a card that is only there for comparison.
@@ -72,7 +72,7 @@ A preview is a real rendered page, not a wireframe and not a description.
 - **Use the project's own tokens** when the work sits inside an existing identity: run `bash <skill-path>/scripts/board.sh tokens <project-dir> --out "$BOARD_DIR/base.css"` and add `<link rel="stylesheet" href="base.css">` to each preview so every option shares the exact CSS custom properties and fonts without duplicating CSS. For a running app, you can also link the dev server's compiled stylesheet by URL.
 - **Author previews in parallel when possible.** If your harness supports parallel subagents, generate the three independent preview HTML files concurrently to cut wait time.
 - **Run a quick static check before opening.** Run `bash <skill-path>/scripts/board.sh check "$BOARD_DIR" --no-drift` to catch banned kickers, missing `alt`, contrast issues, or default AI fonts before the user sees the board.
-- **Works at both frame sizes.** The user will flip the mobile toggle, and may also toggle Squint (blur) and Grayscale in the toolbar to inspect hierarchy.
+- **Works at all three frame sizes.** Keep the same facts and primary action visible as the layout changes. Plan the tablet layout and the phone crop. The user can also toggle Squint (blur) and Grayscale to inspect hierarchy.
 - **Apply the craft floor while writing.** Contrast, spacing, and type rules apply to previews too. Full verification happens once, on the option that gets built.
 
 Do not screenshot and QA every option before showing it. The board is the review channel. Write the options, post them, and let the user look.
@@ -86,6 +86,7 @@ bash <skill-path>/scripts/board.sh update --payload <file>
 bash <skill-path>/scripts/board.sh status
 bash <skill-path>/scripts/board.sh stop   [--message "<text shown on the closed board>"]
 bash <skill-path>/scripts/board.sh check  <path...> [--design-md <file>] [--no-drift]
+bash <skill-path>/scripts/board.sh inspect <http(s)-url> [--out <directory>]
 bash <skill-path>/scripts/board.sh tokens <project-dir> --out <file>
 ```
 
@@ -95,9 +96,13 @@ All commands print one line of JSON. With one board running you never need `--ke
 |---|---|---|
 | 0 | Success. For `wait`: the answer is on stdout. | Continue. |
 | 1 | Bad usage or an invalid payload. The message lists every problem. | Fix the payload and rerun. |
-| 2 | The board could not start. | Do not retry. Use the fallback in section 9. |
+| 2 | `start` could not open a board, or `inspect` could not complete. | For `start`, use section 9. For `inspect`, check the page manually. |
 | 3 | `wait` timed out. No answer yet. | See section 5. |
 | 4 | No board is running. | Start a new one if you still need an answer. |
+
+**Inspecting a build.** `inspect` runs independently of the board. Point it at the served app route after building, or before editing for a redesign baseline. It opens the URL once per preset in a temporary signed-out Chromium profile. Set `CHROME_PATH` if the browser is in a nonstandard location. Each viewport reports findings for page overflow, broken images, possible clipped headings or buttons, an apparently empty page, and HTTP errors when the browser exposes the status. Exit 0 means the run completed. Check `total` and `viewports[].findings`. With `--out`, each run saves first-viewport PNGs in a new subfolder and returns their paths. Use a scratch directory outside the project.
+
+The inspector measures CSS viewport sizes after load and font readiness. Check delayed content, lazy images, interactions, zoom and device behavior yourself. It never submits a board answer.
 
 **Opening the page.** If you have a browser tool, navigate it to the `url` from `start`. Otherwise pass `--open` to use the system browser. Either way, tell the user the URL in one line so they can open it themselves.
 

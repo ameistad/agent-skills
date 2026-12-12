@@ -1,8 +1,8 @@
 #!/bin/bash
 set -e
 
-# design-board: preview board, static checker, and token extractor.
-# Usage: board.sh <start|wait|update|status|stop|schema|check|tokens> [flags]
+# design-board: preview board, static and browser checks, and token extractor.
+# Usage: board.sh <start|wait|update|status|stop|schema|check|inspect|tokens> [flags]
 # Prints JSON to stdout. See references/board.md for the protocol.
 
 DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -14,13 +14,10 @@ if ! command -v node >/dev/null 2>&1; then
 fi
 
 case "${1:-}" in
-  check)
+  check|inspect|tokens)
+    script="$1"
     shift
-    exec node "$DIR/check.mjs" "$@"
-    ;;
-  tokens)
-    shift
-    exec node "$DIR/tokens.mjs" "$@"
+    exec node "$DIR/$script.mjs" "$@"
     ;;
   *)
     exec node "$DIR/board.mjs" "$@"

@@ -62,7 +62,7 @@ npx skills add https://github.com/ameistad/agent-skills --skill design-jig
 
 ### [design-board](./design-board)
 
-A design skill that works like a studio review. The agent decides a direction before it writes code, then shows real options side by side on a preview board in your browser: directions for a new page, or variants of an existing component. Choose one, send notes for another round, or ask for different options. After every change lands in your code, the board shows the real page with a suggestion box for what to change next. Also includes named moves (bolder, quieter, distill, typeset, colorize, layout, animate, delight, polish) and a scored critique. The board is one zero-dependency Node script and installs nothing into your project. Design flows adapted from Impeccable and Anthropic's frontend-design skill.
+A design skill that works like a studio review. The agent decides a direction before it writes code, then shows real options side by side on a preview board in your browser: directions for a new page, or variants of an existing component. Choose one, send notes for another round, or ask for different options. The agent builds your pick and checks the result at desktop, tablet and phone sizes. You can also request a scored critique or a focused edit. The optional browser inspector uses Chrome, Chromium or Edge. All scripts run without installing packages in your project. See the [design credits](./design-board/NOTICE.md).
 
 ```bash
 npx skills add https://github.com/ameistad/agent-skills --skill design-board

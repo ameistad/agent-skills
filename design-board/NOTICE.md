@@ -37,6 +37,10 @@ Adapted into `references/new-work.md` and `references/craft-floor.md`:
 
 Changes: the text was rewritten, shortened, and merged with the material above.
 
+## Inspiration
+
+[Taste Skill](https://github.com/Leonxlnx/taste-skill) by Leonxlnx inspired the section planning, guidance on stand-in imagery and checks across viewport sizes. The implementation and examples were written independently. No upstream code or assets are bundled.
+
 ## Original to this skill
 
-`scripts/board.sh`, `scripts/board.mjs`, `scripts/check.mjs`, `scripts/tokens.mjs`, `assets/board.html`, and `references/board.md`.
+`scripts/board.sh`, `scripts/board.mjs`, `scripts/check.mjs`, `scripts/inspect.mjs`, `scripts/viewports.mjs`, `scripts/tokens.mjs`, `assets/board.html`, and `references/board.md`.

@@ -10,7 +10,7 @@ Read `DESIGN.md`, tokens, representative components, and assets, then place the 
 - **New surface, established world.** A whole new page inside an existing identity. The visual system is fixed. What is open is structure. Run steps 2 to 4 with **structures** instead of worlds: derive five to seven materially different compositions from the content and the task, and put three on the board.
 - **New world.** No coherent identity exists, or the user asked for a redesign. Everything below applies. In a redesign, keep product truth, content, function, and explicit brand commitments. The old look tells you what the subject is. It has no say over what it becomes.
 
-If the user or the brief pins the whole direction in words you can quote (the world and what the first screen does), there is nothing to choose. Confirm it in one line and go to step 5.
+If the user or the brief pins the whole direction in words you can quote (the world and what the first screen does), there is nothing to choose. Confirm it in one line, plan the content as below and go to step 5.
 
 ## 2. Ask what will change the work
 
@@ -28,6 +28,19 @@ In any mode: what does success look like, what must stay untouched, and what wou
 Never ask for CSS values, colors, or a pick from canned styles like "minimal or playful". And do not float a look of your own in these questions. A direction named in a question is the one the answer confirms.
 
 If the brief does not say what the product or subject is, work it out and state it as a proposal: one concrete subject, its audience, and the page's main job.
+
+### Plan what the visitor will see
+
+For a whole page, sketch the content before choosing a look. Give each section a visitor question, something concrete that answers it, and a next step where useful. Merge repeated answers. For a component, do this once for the task it supports.
+
+| Visitor question | What earns the space | What must survive on a phone |
+|---|---|---|
+| How would I resolve a duplicate invoice? | A real or reconstructed comparison showing the conflicting fields and the resolution control | Keep both values beside their labels and the action within reach |
+| Can I pick up bread before work? | Today's opening hours, pickup cutoff and location from the brief | Put the cutoff before the order button, even if the bakery photo moves down |
+| Will this bag fit my laptop? | Interior dimensions and a view of the compartment in use | Keep the opening visible in the crop and the measurements readable |
+| How do I know the import worked? | A worked example with input, expected result and a link to recovery steps | Keep the result next to the example and confine horizontal scrolling to code |
+
+Inventory the assets that make those answers possible. Inspect the actual images, product states and data before promising a composition. If a photo is missing, use a clearly identified, permitted stand-in with source and credit where required, or choose a composition the available material supports. Keep sample data distinct from product claims. Never imply that a stock photo shows the client's own people, premises or goods.
 
 ## 3. Derive directions from the subject
 
@@ -49,7 +62,7 @@ Every direction must be viable before it reaches the board: every claim true, a 
 
 ## 4. Put at least three on the board
 
-Always show **at least three** non-reference directions on the board (three by default, up to six if the user asks for more). Do not present the three you rank highest. Your ranking is where the sameness comes from. From your seven, take your first choice, then pick the other two at random from the rest (roll for it, for example `echo $((RANDOM % 6))`), and replace a pick only if it fails the viability test above.
+Default to **at least three** non-reference directions (up to six, fewer on explicit request). Start with your recommendation. Pick alternatives that change how the visitor gets the answer. For the bakery, the same hours, stock and pickup details could lead with a pickup schedule, a bread list or a photograph of today's bake with ordering alongside. Hide color and type in your mind. If two options still put the same thing first at the same scale and take the same path to the action, replace one. Use chance to break ties between equally distinct candidates.
 
 Write one preview per direction, following [board.md](board.md): the real first viewport and the start of the section below it, real content, each in its own palette and type, committed all the way. Fairness between cards means equal fidelity, each in its own grammar. It does not mean equally unfinished. When your harness supports parallel subagents, author the three independent preview files concurrently to cut wait time. For `Operate` surfaces, add `"states": ["default", "empty", "loading", "error"]` to the payload when showing how key states behave helps the user decide.
 
@@ -74,7 +87,7 @@ Persuade and Experience surfaces have permission for the bolder strategies. Colo
 
 **Type.** Choose faces like objects from the subject's world. One family or two. If two, make them clearly different. Operate and Read are well served by system stacks and workhorse UI faces. Persuade and Experience want faces with a point of view, and reaching for one of these means you stopped looking: Fraunces, Playfair Display, Cormorant, Lora, Crimson, Newsreader, Syne, Space Grotesk, Space Mono, IBM Plex, Inter as a display face, DM Sans, DM Serif, Outfit, Plus Jakarta Sans, Instrument Sans. A subject association (books want a serif, tech wants a mono) is not a reason. Set a clear scale with intentional weights and spacing. When type is the headline, make the treatment part of the design, not a neutral container for words.
 
-**Layout.** One sentence for the concept and a quick ASCII wireframe of the first viewport. State the alignment.
+**Layout.** One sentence for the concept and a quick ASCII wireframe of the first viewport. State the shared content edges, where anything breaks them, and what moves first when the columns collapse. Recheck the section plan against the chosen direction.
 
 **Principles.** Two or three lines on what makes this page this page.
 
@@ -117,14 +130,6 @@ Watch CSS specificity as you write. A section class and an element class often f
 
 ## 8. Inspect, then report
 
-Look at the result at the sizes it ships at, in one capture pass per size. Settle or disable entrance animation first, or a hidden element will read as a missing one. On anything interactive, also drive each state: open, closed, hover, focus, error, empty, overlong content.
+Run the rendered checks in [craft-floor.md](craft-floor.md). Compare the first viewport with the pick, walk the page in order and try the actions the STORY promises. Check that each section still answers its question after reflow. Fix gaps and recheck before recording what shipped.
 
-Then update `DESIGN.md` (or create it after a new-world build) with the surface's direction contract, identity tokens, and any dated user decisions, following [design-doc.md](design-doc.md).
-
-Walk the contract against what you see. Does the first viewport match? Does every action the STORY promises have a working control? Fix material gaps in one batch, then look once more. Then remove one thing: before shipping, find the decoration that serves nothing and cut it.
-
-Then `stop` the board and report. The pick was the approval: do not post the result back for another round.
-
-## 9. Offer to record it
-
-After building a new world, offer once to write `DESIGN.md` from what was actually built: colors with roles, type roles and scale, layout rules, component character, and a short list of do and do not. Write it only on a yes. A rulebook written before the build ends up defended against reality, so it comes last. Extensions never rewrite `DESIGN.md`.
+Update `DESIGN.md` (create it after a new-world build) per [design-doc.md](design-doc.md). Then `stop` the board and report any remaining stand-ins or material departures from the pick. The pick was the approval.

@@ -13,6 +13,7 @@
 // Exit codes: 0 ok, 1 usage or payload error, 2 board could not start,
 //             3 wait timed out with no answer yet, 4 board is not running.
 
+import { VIEWPORTS } from './viewports.mjs';
 import http from 'node:http';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -27,7 +28,6 @@ const SESSIONS = path.join(os.tmpdir(), 'design-board');
 const HOLD_MS = 25000; // one long-poll hold; the client loops until its own deadline
 const IDLE_MS = 4 * 60 * 60 * 1000;
 const MAX_BODY = 32 * 1024 * 1024;
-const VIEWPORTS = { desktop: { width: 1280, height: 800 }, mobile: { width: 390, height: 844 } };
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8',
   '.css': 'text/css; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -42,7 +42,7 @@ const SCHEMA = {
   title: 'string, required. What this board is about, e.g. "Pricing cards: three directions".',
   question: 'string, optional. One line saying what the user is deciding.',
   kind: '"directions" | "variants" | "review", optional. "review" shows one or two cards after an update, labels the pick button "Approve" and hides "Show different options".',
-  viewport: '"desktop" (1280x800, default) | "mobile" (390x844) | {"width": n, "height": n}. The frame every preview renders in.',
+  viewport: '"desktop" (1280x800, default) | "tablet" (768x1024) | "mobile" (390x844) | {"width": n, "height": n}. The frame every preview renders in.',
   pickLabel: 'string, optional. Overrides the label of the per-card choose button.',
   allowReroll: 'boolean, optional. Default true, false for kind "review".',
   states: 'array of strings, optional. Up to 8 UI states to toggle on preview iframes (e.g. ["default", "empty", "loading", "error"]). Sets document.documentElement.dataset.state.',
@@ -106,7 +106,7 @@ function loadPayload(file) {
   let viewport = VIEWPORTS.desktop;
   let viewportName = 'desktop';
   if (typeof raw.viewport === 'string') {
-    if (!VIEWPORTS[raw.viewport]) errs.push('viewport must be desktop, mobile or {width, height}');
+    if (!Object.hasOwn(VIEWPORTS, raw.viewport)) errs.push('viewport must be desktop, tablet, mobile or {width, height}');
     else { viewport = VIEWPORTS[raw.viewport]; viewportName = raw.viewport; }
   } else if (raw.viewport && typeof raw.viewport === 'object') {
     const w = Number(raw.viewport.width), h = Number(raw.viewport.height);
@@ -360,6 +360,7 @@ function cmdServe(args) {
     const { board } = entry;
     return {
       ...board,
+      viewports: VIEWPORTS,
       options: board.options.map((o) => {
         let preview = null;
         if (o.preview?.kind === 'file') preview = { kind: 'frame', src: `files/${r}/${encodeURI(o.preview.rel)}`, sandbox: true };
@@ -566,4 +567,4 @@ const command = args._[0];
 const commands = { start: cmdStart, update: cmdUpdate, wait: cmdWait, status: cmdStatus, stop: cmdStop, serve: cmdServe };
 if (command === 'schema') print(SCHEMA);
 else if (commands[command]) Promise.resolve(commands[command](args)).catch((e) => fail(1, { error: 'unexpected', message: String(e?.message || e) }));
-else fail(1, { error: 'usage', message: 'Commands: start, wait, update, status, stop, schema. See references/board.md.' });
+else fail(1, { error: 'usage', message: 'Commands: start, wait, update, status, stop, schema, check, inspect, tokens. See references/board.md.' });
