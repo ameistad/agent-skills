@@ -190,6 +190,20 @@ function loadPayload(file) {
   };
 }
 
+// Board frames and direct links must resolve to the same resource, even for
+// filenames containing URL delimiters such as '?' or '#'.
+function previewSrc({ id, preview }, round) {
+  if (preview.kind === 'url') return preview.url;
+  if (preview.kind === 'html') return `inline/${round}/${id}`;
+  return `files/${round}/${preview.rel.split('/').map(encodeURIComponent).join('/')}`;
+}
+
+function previewUrls(board, round, baseUrl) {
+  return Object.fromEntries(board.options.filter(o => o.preview).map(o =>
+    [o.id, new URL(previewSrc(o, round), baseUrl).href]
+  ));
+}
+
 // ---------- sessions ----------
 
 function sessionFile(key) { return path.join(SESSIONS, `${key}.json`); }
@@ -269,7 +283,7 @@ async function cmdStart(args) {
     fail(2, { error: 'server_failed', message: 'The board server did not start. Present the options in chat instead.', detail: tail });
   }
   const opened = args.open ? openBrowser(session.url) : false;
-  print({ ok: true, key, url: session.url, port: session.port, opened, round: 1 });
+  print({ ok: true, key, url: session.url, previewUrls: previewUrls(loaded.board, 1, session.url), port: session.port, opened, round: 1 });
 }
 
 async function cmdUpdate(args) {
@@ -362,11 +376,11 @@ function cmdServe(args) {
       ...board,
       viewports: VIEWPORTS,
       options: board.options.map((o) => {
-        let preview = null;
-        if (o.preview?.kind === 'file') preview = { kind: 'frame', src: `files/${r}/${encodeURI(o.preview.rel)}`, sandbox: true };
-        else if (o.preview?.kind === 'html') preview = { kind: 'frame', src: `inline/${r}/${o.id}`, sandbox: true };
-        else if (o.preview?.kind === 'url') preview = { kind: 'frame', src: o.preview.url, sandbox: false };
-        else if (o.preview?.kind === 'image') preview = { kind: 'image', src: `files/${r}/${encodeURI(o.preview.rel)}` };
+        if (!o.preview) return o;
+        const src = previewSrc(o, r);
+        const preview = o.preview.kind === 'image'
+          ? { kind: 'image', src }
+          : { kind: 'frame', src, sandbox: o.preview.kind !== 'url' };
         return { ...o, preview };
       }),
     };
@@ -422,8 +436,9 @@ function cmdServe(args) {
         if (req.headers['x-design-board-agent'] !== agentToken) return send(res, 403, { error: 'forbidden' });
         const route = rest.slice(6);
         const pageOpen = () => Date.now() - pageSeenAt < 6000;
+        const links = () => previewUrls(rounds.get(round).board, round, `http://127.0.0.1:${port}${prefix}/`);
         if (route === 'status' && req.method === 'GET') {
-          return send(res, 200, { round, status, pageSeen: pageSeenAt > 0, pageOpen: pageOpen(), answerPending: !!pending, lastAnswer });
+          return send(res, 200, { round, status, previewUrls: links(), pageSeen: pageSeenAt > 0, pageOpen: pageOpen(), answerPending: !!pending, lastAnswer });
         }
         if (route === 'wait' && req.method === 'GET') {
           if (pending) { const a = pending; pending = null; return send(res, 200, a); }
@@ -443,7 +458,7 @@ function cmdServe(args) {
           const body = await readBody(req);
           if (!body?.board?.options || !body.baseDir) return send(res, 400, { message: 'bad update' });
           round += 1; rounds.set(round, body); status = 'open'; pending = null;
-          return send(res, 200, { round, pageOpen: pageOpen() });
+          return send(res, 200, { round, previewUrls: links(), pageOpen: pageOpen() });
         }
         if (route === 'stop' && req.method === 'POST') {
           const body = await readBody(req).catch(() => ({}));

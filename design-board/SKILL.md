@@ -70,13 +70,18 @@ If two flows fit, ask once. If the request is `/design-board` with nothing else,
 
 ## The preview board
 
+**Only share verified HTTP(S) links for interactive previews.** Codex opens local HTML paths as source. Never use absolute paths, relative paths or `file://` URLs as preview links. This applies to chat updates, final replies and saved previews reopened later.
+
+- For a choice, link to the board's `url` so the user can submit an answer.
+- For a standalone page, use the running app route or [serve the saved HTML](references/board.md#serving-a-standalone-preview) and link to `previewUrls[optionId]`. Verify the exact URL before sharing it, even if the browser opened automatically.
+
 The board is a local page that shows up to six options as scaled, scrollable previews with a description, palette, and tradeoff for each. The user can switch between desktop, tablet and mobile frames, toggle UI states (when `states` is set), run squint and grayscale checks, browse earlier rounds, expand any option, leave a note per option, mix attributes across options in the suggestion box, and then do one of three things. You get the result as JSON.
 
 ```bash
 bash <skill-path>/scripts/board.sh tokens <project-dir> --out <dir>/base.css  # optional: share real tokens across previews
 bash <skill-path>/scripts/board.sh check <path>                               # static craft-floor, a11y & DESIGN.md drift check
 bash <skill-path>/scripts/board.sh inspect <url> --out <dir>                  # check the running page and capture three sizes
-bash <skill-path>/scripts/board.sh start --payload <dir>/round-1.json --open  # prints {url, key}
+bash <skill-path>/scripts/board.sh start --payload <dir>/round-1.json --open  # prints url, previewUrls, key
 bash <skill-path>/scripts/board.sh wait                                       # blocks until the user answers
 bash <skill-path>/scripts/board.sh update --payload <dir>/round-2.json        # next round, same tab
 bash <skill-path>/scripts/board.sh stop --message "Building Quay ledger."     # close when done
@@ -122,7 +127,7 @@ The same holds for direct edits made without a board (see "When not to" above): 
 
 Show the built result on the board only when the user asks for it ("show me it on the board"). Then post a `kind: "review"` round as described in [references/board.md](references/board.md), section 7.
 
-Always `stop` the board before your final message.
+Stop a completed choice board before reporting the build. Keep any server and files needed by a preview you are handing off or a decision still pending. Never link to a stopped board.
 
 ## Handing off to design-jig
 
@@ -155,7 +160,7 @@ While a board is open, keep chat short: one line with the URL and what is on the
 
 When the work is done, the final message has:
 
-1. One line: what is ready and how to open it (dev server URL, command, or file path).
+1. Say what is ready. For an interactive preview, share a clickable HTTP(S) link that will still work after the reply. If serving is unavailable, follow the [offline fallback](references/board.md#9-fallback). Label requested source files separately.
 2. The direction that was built, in a sentence, which suggestions were applied, and whether `DESIGN.md` was created or updated.
 3. What was verified by looking, and at which sizes.
 4. Anything left open: placeholder claims to replace, findings you did not fix, decisions that are the user's.
@@ -164,4 +169,4 @@ For a critique, the report format is in [references/critique.md](references/crit
 
 ## If the board cannot run
 
-`start` exits with code 2 when Node.js is missing or the server cannot bind a port. Do not retry. Say in one line that the preview board is unavailable, then present the same options in chat: a name (clearly marking your recommended option), a two-sentence description, the palette as hex values, and the tradeoff for each, plus the path of each preview file so the user can open it directly. Ask which one to build and what to change. The rest of the flow is unchanged.
+`start` exits with code 2 when Node.js is missing or the server cannot bind a port. Follow the [fallback](references/board.md#9-fallback). Use rendered images where available and give a browser launch command for saved previews.

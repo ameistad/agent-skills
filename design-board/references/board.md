@@ -104,9 +104,21 @@ All commands print one line of JSON. With one board running you never need `--ke
 
 The inspector measures CSS viewport sizes after load and font readiness. Check delayed content, lazy images, interactions, zoom and device behavior yourself. It never submits a board answer.
 
-**Opening the page.** If you have a browser tool, navigate it to the `url` from `start`. Otherwise pass `--open` to use the system browser. Either way, tell the user the URL in one line so they can open it themselves.
+**Opening the board.** For a choice, open the `url` from `start` with a browser tool or pass `--open` to use the system browser. Verify the board loads and share its clickable URL in one line. If the browser cannot launch, check the URL with a GET request and share it if it returns HTTP 200 and `text/html`.
+
+`start`, `update` and a running board's `status` return `url` for the whole board and `previewUrls` keyed by option ID for the current round. The payload's `file` field is input to the server. Never use it or a `file://` URL as a preview link in chat.
 
 The server listens on 127.0.0.1 only, behind a random key in the URL. It shuts itself down after four hours without activity.
+
+### Serving a standalone preview
+
+Use the project's running HTTP(S) route if available. For an existing HTML prototype or a custom comparison with its own controls, the board can also serve the page directly.
+
+1. Copy the preview and its dependencies into a fresh session folder, preserving relative paths. Only include files intended for preview. The server exposes the payload directory and its subdirectories.
+2. Save a payload alongside the preview, for example `{"kind":"review","title":"Preview","options":[{"id":"page","name":"Preview","file":"index.html"}]}`. Run `bash <skill-path>/scripts/board.sh start --payload "$BOARD_DIR/review.json"`.
+3. Use the returned `previewUrls.page` for this example. Keep the `key` for cleanup. To resume, run `status --key <key>` and use the current link. If the session expired, restart it from the saved files.
+4. Check the exact link with a GET request for HTTP 200 and `text/html`. Verify the rendered page and a key interaction in a browser when available. Share the working HTTP(S) link even if the browser cannot launch.
+5. A standalone page has its own controls and does not submit board answers. Skip the board wait loop. Leave the session available during review, mention the idle timeout and follow section 8 when review ends. Recheck old URLs before sharing them again.
 
 ## 5. Waiting
 
@@ -159,7 +171,7 @@ Use these only when the user asks to see the built result on the board. A pick o
 
 ## 8. Closing
 
-Run `stop` as soon as the decision is final, with a message that says what happens next, such as "Building Quay ledger." The open tab shows the message and stops polling.
+Run `stop` when the decision is final and the user has finished viewing the previews. A preview link delivered for review must remain live after the reply. The open board tab shows the closing message and stops polling.
 
 Then delete the session folder unless the user asked to keep the previews.
 
@@ -168,6 +180,6 @@ Then delete the session folder unless the user asked to keep the previews.
 When `start` exits 2, or you are in an environment with no browser on the same machine:
 
 1. Say in one line that the preview board is not available here.
-2. Still write the preview files. Give the user each file's full path so they can open it.
+2. Save the previews and show rendered screenshots if available. For self-contained files, put a browser launch command in a code block, for example `open -a "Google Chrome" "/absolute/path/index.html"` on macOS. For pages requiring HTTP, provide the project's local serving command and route. Omit preview links until a live HTTP(S) page is verified.
 3. Present the options in chat: name (clearly marking your recommended option), summary, palette, tradeoff. If a structured question tool is available, use it with one choice per option and put the recommended option first with `(Recommended)`.
 4. Ask for a choice and for changes in the same message. Treat the reply exactly like a board answer.

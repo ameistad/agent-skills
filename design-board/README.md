@@ -59,7 +59,9 @@ bash scripts/board.sh inspect http://localhost:5173/ --out "$(mktemp -d)"
 bash scripts/board.sh tokens . --out /tmp/base.css # extract CSS custom properties & fonts
 ```
 
-The server listens on 127.0.0.1 only, behind a random key in the URL, and shuts down after four hours without activity.
+`start`, `update` and `status` on a running board return a board link in `url` and direct links in `previewUrls` by option ID. Use the board link to choose a design or a direct link to open a standalone preview. Both use HTTP so Codex can open the rendered page. A local HTML file link can open the source code.
+
+The server listens on 127.0.0.1 only, behind a random key in the URL, and shuts down after four hours without activity. Keep it running while reviewing local previews.
 
 `inspect` works without an open board. It needs Chrome, Chromium or Edge (set `CHROME_PATH` if needed). It loads the page signed out at 1280×800, 768×1024 and 390×844. Read `total` and the per-size findings in the JSON. The optional `--out` flag saves first-screen screenshots. For signed-in pages or delayed content, check the live session manually.
 
