@@ -23,16 +23,23 @@ Requires Node.js 18 or newer for the preview board. Without it, the skill presen
 
 ## Usage
 
-Ask for design work in plain words, or call it by name:
+Ask for design work in plain language or invoke the skill by name. In [Codex](https://developers.openai.com/codex/app/slash-commands/), type `$` and select **Design Board**.
 
+```text
+$design-board show me three variants of the pricing cards
+$design-board critique the onboarding flow
+$design-board polish the settings screen
 ```
+
+In clients that support slash commands for skills, use `/design-board`.
+
+```text
 /design-board design a landing page for the bakery
-/design-board show me three variants of the pricing cards
 /design-board make the hero bolder
-/design-board critique the onboarding flow
-/design-board polish the settings screen
 /design-board document the design system
 ```
+
+Invoking the skill without a task asks it to suggest two or three design improvements for the current project.
 
 Other phrases that trigger it: "redesign this", "give me some options", "this looks generic", "make it calmer", "fix the typography".
 
