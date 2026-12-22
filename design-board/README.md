@@ -3,6 +3,7 @@
 A design skill that works like a studio review. The agent decides a direction before it writes code, shows you real options side by side in your browser, and builds the one you pick.
 
 - **Preview board.** By default, every design task — new pages, extensions, variants, and visual moves — opens a board with at least three live, scrollable previews, a clear `Recommended` badge on the agent's pick, desktop, tablet and mobile frames, Squint & Grayscale inspection toggles, UI state switching (`default`/`empty`/`loading`/`error`), mix-and-match suggestion chips, and round history before touching source.
+- **Narrow the comparison.** Click **Hide** on a card or in an expanded preview. The remaining options fill the space. Use **Show** above Suggestions to bring a preview and its notes back. Hidden notes stay out of feedback. Each round remembers what you hid until you reload the page.
 - **Your pick is the approval.** Choose a preview and the agent builds it, checks it in the browser itself, and reports. There is no second round to approve the result unless you ask for one.
 - **Direction from the subject.** Each section starts with a visitor question and the material that answers it. Options explore different ways to present that evidence.
 - **Named moves.** Bolder, quieter, distill, typeset, colorize, layout, animate, delight, clarify, harden, polish.

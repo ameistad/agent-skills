@@ -76,7 +76,9 @@ If two flows fit, ask once. If the user invokes the skill without a task (for ex
 
 The preview board needs Node.js 18 or newer and a browser on the same machine. Without them the skill presents options in chat instead. The optional inspect command uses Chrome, Chromium or Edge.
 
-The board is a local page that shows up to six options as scaled, scrollable previews with a description, palette, and tradeoff for each. The user can switch between desktop, tablet and mobile frames, toggle UI states (when `states` is set), run squint and grayscale checks, browse earlier rounds, expand any option, leave a note per option, mix attributes across options in the suggestion box, and then do one of three things. You get the result as JSON.
+The board is a local page that shows up to six options as scaled, scrollable previews with a description, palette, and tradeoff for each. Users can hide and restore cards to narrow the comparison. Hiding a card keeps its notes out of feedback and leaves the round open, even with one choice left.
+
+The user can switch between desktop, tablet and mobile frames, toggle UI states (when `states` is set), run squint and grayscale checks, browse earlier rounds, expand any option, leave a note per option, mix attributes across options in the suggestion box, and then do one of three things. You get the result as JSON.
 
 ```bash
 bash <skill-path>/scripts/board.sh tokens <project-dir> --out <dir>/base.css  # optional: share real tokens across previews
