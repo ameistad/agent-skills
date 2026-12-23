@@ -21,7 +21,7 @@ skill-name/
 
 ### Naming Conventions
 
-- **Skill directory**: lowercase letters, numbers, and hyphens only (e.g., `no-rot`, `test-reminder`)
+- **Skill directory**: lowercase letters, numbers, and hyphens only (e.g., `design-board`, `test-reminder`)
 - **Name constraints**: max 64 characters, no leading/trailing hyphens, no consecutive hyphens
 - **SKILL.md name field**: must match the parent directory name exactly
 - **Scripts**: kebab-case.sh (e.g., `deploy.sh`, `fetch-logs.sh`)
@@ -154,4 +154,4 @@ For **Claude.ai** (without CLI):
 
 ## Example Skill
 
-See the [no-rot](./no-rot) skill in this repository for a complete example.
+See the [design-board](./design-board) skill in this repository for a complete example.
