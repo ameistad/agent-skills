@@ -60,6 +60,14 @@ A design skill that works like a studio review. The agent decides a direction be
 npx skills add https://github.com/ameistad/agent-skills --skill design-board
 ```
 
+### [ux-friction](./ux-friction)
+
+Reviews a task from the perspectives of the different people involved. Finds where someone might hesitate, lose trust, repeat work, or give up. Each finding points to project evidence and suggests a fix you can test across affected groups.
+
+```bash
+npx skills add https://github.com/ameistad/agent-skills --skill ux-friction
+```
+
 ## Creating Your Own Skills
 
 See [AGENTS.md](./AGENTS.md) for guidance on creating new skills.
