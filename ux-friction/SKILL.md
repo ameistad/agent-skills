@@ -1,10 +1,10 @@
 ---
 name: ux-friction
-description: Assess the UX of an existing product, prototype, or code change from different users' perspectives. Use mentalization (mentalisering) to explore what each person might believe, feel, or intend as they work through a task. Use for "audit the UX", "review this flow", "compare the admin and member experience", "where might users get stuck?", "why might people abandon onboarding?", or "check this PR for UX regressions". Return prioritized findings with evidence, tradeoffs, fixes, and ways to test them. Skip purely visual styling requests.
+description: Assess the UX of an existing product, prototype, or code change from different users' perspectives. Use mentalization (mentalisering) to explore what each person might believe, feel, or intend as they work through a task. Use for "audit the UX", "review this flow", "compare the admin and member experience", "where might users get stuck?", "find unnecessary restrictions", "why might people abandon onboarding?", or "check this PR for UX regressions". Return prioritized findings with evidence, tradeoffs, fixes, and ways to test them. Skip purely visual styling requests.
 license: MIT
 metadata:
   author: ameistad
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # UX Friction
@@ -72,6 +72,17 @@ Use these questions to decide what deserves a finding. Skip irrelevant ones.
 - **Where is relief possible?** Address the cause of the discomfort before adding encouragement or celebration. Match the tone to the stakes. Check the most difficult moment and the ending separately. What will the person expect on their next visit?
 
 When interpreting interviews, support conversations, or session observations, or designing a follow-up study, read [Testing a hypothesis](references/testing.md).
+
+## Question restrictions and preserve agency
+
+When the product blocks an action, question the rule before improving the error message. Code and tests can show what the product enforces. Look for separate evidence of why the rule exists.
+
+- **What does the restriction protect?** Identify the requirement, dependency, or concrete harm it addresses and who benefits. Flag uncertain business rules as assumptions.
+- **When would the blocked action make sense?** Try an ordinary change of plans, delay, interruption, or correction. Compare the consequences of allowing the action with the cost of blocking it, including missed opportunities and workarounds.
+- **Who should decide?** Consider who has the information and authority to make the call. Whose choices would an override affect?
+- **Could the product allow more flexibility?** Consider removing the restriction or replacing it with a default, warning, reversible action, or override. Preserve necessary protections for security, privacy, consent, safety, and data integrity.
+
+For example, a meeting can run past its scheduled end. If the host decides when it ends, check that an invited participant who loses connection can rejoin while the meeting is still open. Verify that the same link stops admitting participants once the host ends it.
 
 ## Check the tradeoff
 

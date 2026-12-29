@@ -22,6 +22,7 @@ Ask for a UX audit or name the skill directly. A goal and a starting point help 
 - `$ux-friction Compare onboarding for an invited teammate and the admin who invited them.`
 - `Review the UX of logging a delivery on the first day and on the fiftieth stop of a shift.`
 - `Review this PR for UX regressions when a customer changes a booking.`
+- `$ux-friction Find unnecessary restrictions in the meeting flow. Who should decide when people can join?`
 - `$ux-friction Where might someone hesitate on this screenshot?`
 - `We saw people leave during onboarding. Compare these session notes with the signup flow and suggest a test.`
 
@@ -41,6 +42,10 @@ Two ideas help the agent decide what to check.
 
 - **Window of tolerance (toleransevinduet).** Can the same person still understand the choice and recover from a mistake on a difficult day?
 - **Primary and secondary emotions.** Did the repeated prompt itself cause irritation, or might the irritation have followed an earlier worry? The agent looks for clues in the sequence and leaves room for the person's own explanation.
+
+## When the product blocks an action
+
+Suppose a meeting runs late and a participant loses their connection. The host is still leading the discussion, but the app says the meeting has ended. The skill asks what the cutoff protects, who should decide when the meeting ends, and what happens if someone is locked out. If the host controls access, the review should check that invited participants can rejoin until the host ends the meeting.
 
 ## Example
 
