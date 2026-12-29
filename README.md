@@ -4,14 +4,6 @@ A collection of skills for AI coding agents.
 
 ## Available Skills
 
-### [one-source-of-truth](./one-source-of-truth)
-
-Keeps AI-assisted codebases from rotting their data model. Before any schema change it maps existing concepts, questions ambiguous ownership (should this value be a snapshot or a live reference?), decides a single source of truth, and records meanings in a data dictionary. Also audits existing schemas for duplicate concepts, undecided masters, and half-wired tables. Code is cheap to regenerate; recorded data is not.
-
-```bash
-npx skills add https://github.com/ameistad/agent-skills --skill one-source-of-truth
-```
-
 ### [secure-auth](./secure-auth)
 
 Implement or review web authentication using the app’s existing framework and identity provider. Includes acceptance checks for session revocation, account recovery, CSRF protection and safe redirects, with focused guides for passwords, social login, MFA and passkeys.
