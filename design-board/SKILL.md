@@ -4,7 +4,7 @@ description: Design direction and visual iteration for frontend work, with a bro
 license: Apache-2.0
 metadata:
   author: ameistad
-  version: "1.1.0"
+  version: "1.2.0"
 ---
 
 # Design Board
@@ -81,13 +81,13 @@ The board is a local page that shows up to six options as scaled, scrollable pre
 The user can switch between desktop, tablet and mobile frames, toggle UI states (when `states` is set), run squint and grayscale checks, browse earlier rounds, expand any option, leave a note per option, mix attributes across options in the suggestion box, and then do one of three things. You get the result as JSON.
 
 ```bash
-bash <skill-path>/scripts/board.sh tokens <project-dir> --out <dir>/base.css  # optional: share real tokens across previews
-bash <skill-path>/scripts/board.sh check <path>                               # static craft-floor, a11y & DESIGN.md drift check
-bash <skill-path>/scripts/board.sh inspect <url> --out <dir>                  # check the running page and capture three sizes
-bash <skill-path>/scripts/board.sh start --payload <dir>/round-1.json --open  # prints url, previewUrls, key
-bash <skill-path>/scripts/board.sh wait                                       # blocks until the user answers
-bash <skill-path>/scripts/board.sh update --payload <dir>/round-2.json        # next round, same tab
-bash <skill-path>/scripts/board.sh stop --message "Building Quay ledger."     # close when done
+bash <skill-path>/scripts/board.sh tokens <project-dir> --out <dir>/round-1/base.css  # optional: share real tokens across previews
+bash <skill-path>/scripts/board.sh check <path>                                       # static craft-floor, a11y & DESIGN.md drift check
+bash <skill-path>/scripts/board.sh inspect <url> --out <dir>                          # check the running page and capture three sizes
+bash <skill-path>/scripts/board.sh start --payload <dir>/round-1/round.json --open    # prints url, previewUrls, key
+bash <skill-path>/scripts/board.sh wait                                               # blocks until the user answers
+bash <skill-path>/scripts/board.sh update --payload <dir>/round-2/round.json          # next round, same tab
+bash <skill-path>/scripts/board.sh stop --message "Building Quay ledger."             # close when done
 ```
 
 | The user | You receive | You do |
@@ -96,7 +96,7 @@ bash <skill-path>/scripts/board.sh stop --message "Building Quay ledger."     # 
 | sends suggestions | `action: "revise"`, `suggestion`, `notes` per option | Rework the options as asked and `update` the same board. |
 | asks for different options | `action: "reroll"`, optional `suggestion` as a steer | Deal new options. Never repeat one already shown. |
 
-Read [references/board.md](references/board.md) before the first board of a session. It has the payload format, how to author previews, how to wait without stranding the tab, and the fallback when the board cannot run.
+Read [references/board.md](references/board.md) before the first board of a session. It has the payload format, how to author previews and what they may share without losing quality, how to wait without stranding the tab, and the fallback when the board cannot run.
 
 **When to open a board (default: at least three previews)**
 

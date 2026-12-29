@@ -19,10 +19,12 @@ A local page for showing design options and collecting the user's choice and sug
 Keep every board file outside the project's source tree so nothing can be committed by accident:
 
 ```bash
-BOARD_DIR="$(mktemp -d)/design-board"; mkdir -p "$BOARD_DIR"
+BOARD_DIR="$(mktemp -d)/design-board"; mkdir -p "$BOARD_DIR/round-1"
 ```
 
-Use a scratch directory instead if your harness provides one. Put each round's payload and preview files in that folder. Preview files must sit inside the payload's folder: the board serves that folder and nothing above it.
+Use a scratch directory instead if your harness provides one. Give each round its own folder (`round-1/`, `round-2/`) holding that round's `round.json`, previews, and every file they load. The board serves the payload's folder and nothing above it.
+
+Never edit an earlier round's folder. The board reads files from disk each time, and the user can go back and pick an option from an earlier round, so an edit there changes a design they have already seen.
 
 If the user wants to keep the previews, copy them where they ask after the session. Do not create a folder in their project on your own.
 
@@ -65,17 +67,39 @@ One JSON file per round. `bash <skill-path>/scripts/board.sh schema` prints the 
 
 A preview is a real rendered page, not a wireframe and not a description.
 
-- **Self-contained HTML.** One file per option, with its CSS inline or in a file beside it. Fonts may load from a CDN. No build step.
+- **One HTML file per option,** with its own CSS inline or in a file beside it, plus any files the round shares (see below). Fonts may load from a CDN. No build step.
 - **Real content.** The product's actual name, copy, numbers, and labels. Lorem ipsum makes every option look the same.
 - **Show the decision in context.** For a whole page, render the first viewport and the start of what follows. For a component, render it inside a slice of its real surroundings so scale and neighbors are honest.
 - **Equal fidelity.** Every option gets the same care. Mark your favorite explicitly with `"recommended": true` — never by shipping one polished option next to two sketches.
-- **Use the project's own tokens** when the work sits inside an existing identity: run `bash <skill-path>/scripts/board.sh tokens <project-dir> --out "$BOARD_DIR/base.css"` and add `<link rel="stylesheet" href="base.css">` to each preview so every option shares the exact CSS custom properties and fonts without duplicating CSS. For a running app, you can also link the dev server's compiled stylesheet by URL.
-- **Author previews in parallel when possible.** If your harness supports parallel subagents, generate the three independent preview HTML files concurrently to cut wait time.
-- **Run a quick static check before opening.** Run `bash <skill-path>/scripts/board.sh check "$BOARD_DIR" --no-drift` to catch banned kickers, missing `alt`, contrast issues, or default AI fonts before the user sees the board.
+- **Use the project's own tokens** when the work sits inside an existing identity: run `bash <skill-path>/scripts/board.sh tokens <project-dir> --out "$BOARD_DIR/round-1/base.css"` and add `<link rel="stylesheet" href="base.css">` to each preview so every option shares the exact CSS custom properties and fonts without duplicating CSS. Font files keep the paths they had in the project, so copy them into the round folder and fix the `url()` values. Otherwise every option silently falls back to the wrong typeface. For a running app, you can also link the dev server's compiled stylesheet by URL.
+- **Author previews in parallel when possible.** If your harness supports parallel subagents, generate the three independent preview HTML files concurrently to cut wait time. Finish the shared files first and tell the subagents not to edit them.
+- **Run a quick static check before opening.** Run `bash <skill-path>/scripts/board.sh check "$BOARD_DIR/round-1" --no-drift` to catch banned kickers, missing `alt`, contrast issues, default AI fonts, or shared files that will not load before the user sees the board. It also reads scripts the previews load by relative path.
 - **Works at all three frame sizes.** Keep the same facts and primary action visible as the layout changes. Plan the tablet layout and the phone crop. The user can also toggle Squint (blur) and Grayscale to inspect hierarchy.
 - **Apply the craft floor while writing.** Contrast, spacing, and type rules apply to previews too. Full verification happens once, on the option that gets built.
 
-Do not screenshot and QA every option before showing it. The board is the review channel. Write the options, post them, and let the user look.
+Do not screenshot and QA every option before showing it. The board is the review channel. Write the options, post them, and let the user look. The one exception is a round with shared files, covered next.
+
+### Sharing files between previews
+
+Write what is the same in every option once, and spend the effort on what differs. What may be shared depends on the round:
+
+| Round | Share | Write in full for each option |
+|---|---|---|
+| Variants, moves, extensions | Tokens, fonts, images, the real content, and the unchanged page around the target | The whole target: markup, layout, styles, states |
+| Structures for a new surface in an existing identity | Tokens, fonts, images, the real content, and existing components that ship unchanged | The whole composition of the page |
+| Directions for a new world | Images and factual data only | Everything else: type, color, layout, navigation, controls |
+
+Sharing must never make an option worse:
+
+- **Never share the thing being compared.** One card renderer with three stylesheets gives you one design in three skins. Each option writes its own markup for the target.
+- **The option wins over the shared file.** If a shared piece does not suit an option, write that option's own version. Never bend a design to fit a helper.
+- **Shared surroundings are the real ones.** Copy them from the project's source at full detail. They are written once, so there is no reason to simplify them.
+- **File size is not a goal.** Never cut content, states, interaction, or responsive behavior to make a preview shorter.
+- **Share only what repeats.** For a small element with little around it, a shared `base.css` is enough.
+
+Keep shared files plain: CSS in a `.css` file, and repeated content or markup in a classic `<script src="shared.js">`. ES modules and `fetch` break when a preview is opened straight from disk. Previews run in a sandbox, so `localStorage` and cookies throw.
+
+A mistake in a shared file breaks every option at once. When previews share more than `base.css`, run `start` without `--open`, then `bash <skill-path>/scripts/board.sh inspect <previewUrls of one option> --out "$BOARD_DIR/inspect"`. Look at the screenshot for the size the board opens at, confirm the shared parts and fonts render, and then open the board. If `inspect` cannot run, load that one preview in a browser tool.
 
 ## 4. Commands and exit codes
 
@@ -104,7 +128,7 @@ All commands print one line of JSON. With one board running you never need `--ke
 
 The inspector measures CSS viewport sizes after load and font readiness. Check delayed content, lazy images, interactions, zoom and device behavior yourself. It never submits a board answer.
 
-**Opening the board.** For a choice, open the `url` from `start` with a browser tool or pass `--open` to use the system browser. Verify the board loads and share its clickable URL in one line. If the browser cannot launch, check the URL with a GET request and share it if it returns HTTP 200 and `text/html`.
+**Opening the board.** For a choice, open the `url` from `start` with a browser tool or the system's open command, or pass `--open` to do it in one step. Verify the board loads and share its clickable URL in one line. If the browser cannot launch, check the URL with a GET request and share it if it returns HTTP 200 and `text/html`.
 
 `start`, `update` and a running board's `status` return `url` for the whole board and `previewUrls` keyed by option ID for the current round. The payload's `file` field is input to the server. Never use it or a `file://` URL as a preview link in chat.
 
@@ -115,7 +139,7 @@ The server listens on 127.0.0.1 only, behind a random key in the URL. It shuts i
 Use the project's running HTTP(S) route if available. For an existing HTML prototype or a custom comparison with its own controls, the board can also serve the page directly.
 
 1. Copy the preview and its dependencies into a fresh session folder, preserving relative paths. Only include files intended for preview. The server exposes the payload directory and its subdirectories.
-2. Save a payload alongside the preview, for example `{"kind":"review","title":"Preview","options":[{"id":"page","name":"Preview","file":"index.html"}]}`. Run `bash <skill-path>/scripts/board.sh start --payload "$BOARD_DIR/review.json"`.
+2. Save a payload alongside the preview, for example `{"kind":"review","title":"Preview","options":[{"id":"page","name":"Preview","file":"index.html"}]}`. Run `bash <skill-path>/scripts/board.sh start --payload <session-folder>/review.json`.
 3. Use the returned `previewUrls.page` for this example. Keep the `key` for cleanup. To resume, run `status --key <key>` and use the current link. If the session expired, restart it from the saved files.
 4. Check the exact link with a GET request for HTTP 200 and `text/html`. Verify the rendered page and a key interaction in a browser when available. Share the working HTTP(S) link even if the browser cannot launch.
 5. A standalone page has its own controls and does not submit board answers. Skip the board wait loop. Leave the session available during review, mention the idle timeout and follow section 8 when review ends. Recheck old URLs before sharing them again.
@@ -139,8 +163,8 @@ Never start a second board while one is waiting on the same decision, and never 
 ```
 
 - **`pick`**: build `optionId`. The pick is the approval: after building, `stop` the board and report, with no review round. If `fromRound` is present, the user flipped back in round history and chose an option from that earlier round—build that round's option, not the latest round's. The `suggestion` is a set of tweaks to that option. Notes on the other options are still useful: they say what to avoid. Read the whole answer before writing code.
-- **`revise`**: the user wants another round before choosing. Apply the suggestion and per-option notes, then `update` with a new payload. Keep the options the user did not criticize, change the ones they did, and say what changed in each option's `notes`. If the suggestion asks to combine options ("the layout of A with the colors of C"), make that combination one of the new options and name it plainly.
-- **`reroll`**: none of these. Deal a fresh set. Options already shown are spent and never come back, including in disguise. If there is a `suggestion`, it is a steer for the new set. After two rerolls in a row, stop and ask in chat what quality is missing. More options will not find it.
+- **`revise`**: the user wants another round before choosing. Copy the round into a new folder (`cp -R "$BOARD_DIR/round-1" "$BOARD_DIR/round-2"`), apply the suggestion and per-option notes there, then `update` with the new folder's payload. Edit the copied files for contained changes. When a note changes an option's structure, or an option combines two others, write that preview again from scratch: a patched layout looks patched. Keep the options the user did not criticize, change the ones they did, and say what changed in each option's `notes`. If the suggestion asks to combine options ("the layout of A with the colors of C"), make that combination one of the new options and name it plainly.
+- **`reroll`**: none of these. Deal a fresh set in a new round folder. Carry over only the files the table in section 3 lets you share, never an old preview. Options already shown are spent and never come back, including in disguise. If there is a `suggestion`, it is a steer for the new set. After two rerolls in a row, stop and ask in chat what quality is missing. More options will not find it.
 
 A suggestion is the user's ceiling on direction, not a hint. If it conflicts with a commitment in `DESIGN.md` or something they pinned earlier, do not quietly pick one: say what conflicts in the next round's `question` line and show the option both ways if you can.
 

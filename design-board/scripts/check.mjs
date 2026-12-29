@@ -1,6 +1,8 @@
 #!/usr/bin/env node
 // design-board static checker: zero-dependency anti-slop, craft-floor, a11y,
 // and DESIGN.md drift checks for HTML, CSS, SCSS, JSX, TSX, Vue, and Svelte files.
+// Scripts an HTML file loads by relative path are checked too, since previews can
+// share markup that way. Other .js files are left alone.
 //
 // Usage:
 //   check.mjs <path...> [--design-md <file>] [--no-drift]
@@ -53,6 +55,45 @@ function walk(target, files = []) {
     }
   }
   return files;
+}
+
+// ---------- files an HTML page loads by relative path ----------
+
+// Resolve a reference to a path on disk. Returns null for anything that is not a
+// plain relative path: URLs, root-absolute paths, fragments and template expressions.
+function resolveLocal(fromFile, ref) {
+  const clean = ref.trim().split(/[?#]/)[0];
+  if (!clean || /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(clean) || /[{}<>$]/.test(clean)) return null;
+  try { return path.resolve(path.dirname(fromFile), decodeURIComponent(clean)); } catch { return null; }
+}
+
+function localRefs(file, text, isCss) {
+  const refs = [];
+  const add = (ref, idx) => {
+    const target = resolveLocal(file, ref);
+    if (target) refs.push({ ref, idx, target });
+  };
+  if (isCss) {
+    const css = text.replace(/\/\*[\s\S]*?\*\//g, (c) => ' '.repeat(c.length));
+    for (const m of css.matchAll(/url\(\s*(?:"([^"]*)"|'([^']*)'|([^"')\s]+))\s*\)/gi)) add(m[1] ?? m[2] ?? m[3], m.index);
+    return refs;
+  }
+  const html = text.replace(/<!--[\s\S]*?-->/g, (c) => ' '.repeat(c.length));
+  if (/<base\b[^>]*\bhref\s*=/i.test(html)) return refs;
+  for (const m of html.matchAll(/<(script|img|link)\b[^>]*>/gi)) {
+    const tag = m[1].toLowerCase();
+    if (tag === 'link' && !/\brel\s*=\s*["']?stylesheet\b/i.test(m[0])) continue;
+    const attr = m[0].match(tag === 'link' ? /\shref\s*=\s*(?:"([^"]*)"|'([^']*)')/i : /\ssrc\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+    if (attr) add(attr[1] ?? attr[2], m.index);
+  }
+  return refs;
+}
+
+const isFile = (p) => fs.existsSync(p) && fs.statSync(p).isFile();
+
+function isSharedScript(target) {
+  return /\.m?js$/i.test(target) && !/\.min\.m?js$/i.test(target)
+    && !target.split(path.sep).some((part) => part === 'node_modules' || part === 'vendor');
 }
 
 function lineOf(text, idx) {
@@ -111,7 +152,8 @@ function normalizeHex(hex) {
 
 function checkFile(absPath, relPath, text, findings) {
   const ext = path.extname(absPath).toLowerCase();
-  const isMarkup = ['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte'].includes(ext);
+  const isScript = ['.js', '.mjs'].includes(ext);
+  const isMarkup = isScript || ['.html', '.htm', '.jsx', '.tsx', '.vue', '.svelte'].includes(ext);
   const isCss = ['.css', '.scss', '.html', '.htm', '.vue', '.svelte'].includes(ext);
 
   const add = (rule, severity, idx, message) => {
@@ -229,6 +271,9 @@ function checkFile(absPath, relPath, text, findings) {
       add('decorative-section-number', 'warn', secMatches[0].index, `Found ${secMatches.length} decorative section numbers (01 / 02 / ...). Remove unless content is a real sequence.`);
     }
 
+    // The remaining checks read document order, which a script's source order does not give.
+    if (isScript) return;
+
     // Skipped heading levels
     const headings = [...text.matchAll(/<h([1-6])\b/gi)].map((m) => ({ level: Number(m[1]), idx: m.index }));
     for (let i = 1; i < headings.length; i++) {
@@ -308,9 +353,31 @@ for (const p of args.paths) {
   }
 }
 
+// A missing shared file breaks every preview that loads it, and nothing else reports it.
+const findings = [];
+const linkedCss = new Set();
+const checkRefs = (file, isCss) => {
+  let text;
+  try { text = fs.readFileSync(file, 'utf8'); } catch { return; }
+  for (const { ref, idx, target } of localRefs(file, text, isCss)) {
+    if (!isFile(target)) {
+      findings.push({
+        rule: 'missing-local-file',
+        severity: 'error',
+        file: path.relative(process.cwd(), file) || file,
+        line: lineOf(text, idx),
+        message: `"${ref}" does not exist at that path. The page will render without it.`,
+        snippet: snippetAt(text, idx),
+      });
+    } else if (!isCss && /\.css$/i.test(target)) linkedCss.add(target);
+    else if (!isCss && isSharedScript(target) && !seen.has(target)) { seen.add(target); files.push(target); }
+  }
+};
+for (const f of files.filter((f) => /\.html?$/i.test(f))) checkRefs(f, false);
+for (const f of linkedCss) checkRefs(f, true);
+
 console.error(`Checking ${files.length} file(s)...`);
 
-const findings = [];
 let hasMotion = false;
 let hasReducedMotion = false;
 let firstMotionFile = '';

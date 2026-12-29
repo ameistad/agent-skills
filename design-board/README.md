@@ -7,7 +7,8 @@ A design skill that works like a studio review. The agent decides a direction be
 - **Your pick is the approval.** Choose a preview and the agent builds it, checks it in the browser itself, and reports. There is no second round to approve the result unless you ask for one.
 - **Direction from the subject.** Each section starts with a visitor question and the material that answers it. Options explore different ways to present that evidence.
 - **Named moves.** Bolder, quieter, distill, typeset, colorize, layout, animate, delight, clarify, harden, polish.
-- **Zero-dependency static checks & token extraction.** `board.sh check` catches AI-slop patterns, a11y/contrast issues, and `DESIGN.md` drift deterministically; `board.sh tokens` extracts project CSS variables and fonts into a shared `base.css` for previews.
+- **Zero-dependency static checks & token extraction.** `board.sh check` catches AI-slop patterns, a11y/contrast issues, missing local files, and `DESIGN.md` drift deterministically; `board.sh tokens` extracts project CSS variables and fonts into a shared `base.css` for previews.
+- **Previews share what is the same.** Real content and the surrounding page are written once per round, so the agent spends its effort on what differs. The design being compared is always written in full for each option.
 - **Browser checks.** Compare an existing page with its redesign at the same three sizes. The optional `inspect` command flags horizontal overflow, broken images and possible clipping in headings and buttons.
 - **Critique.** A scored review combining design judgment with deterministic mechanical checks.
 - **Cross-session memory.** Records visual identity, per-surface direction contracts, and dated user decisions in `DESIGN.md` so future sessions stay consistent without extra dotfolders or duplicate JSON files.

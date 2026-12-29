@@ -73,7 +73,8 @@ Follow [board.md](board.md), section 3, plus:
 
 - Each variant is a **complete replacement** of the element, not a CSS patch described in words.
 - Render it inside a slice of its real page: the section above and below, the real container width, the real background. An element floating on white lies about scale and contrast.
-- Use the project's real tokens, fonts, and copy. Run `bash <skill-path>/scripts/board.sh tokens <project-dir> --out "$BOARD_DIR/base.css"` and link `base.css` from every preview so tokens stay identical without duplicating CSS. Do not rewrite factual copy to make a layout work. If a variant needs different words, say so in its `risk`.
+- Use the project's real tokens, fonts, and copy. Run `bash <skill-path>/scripts/board.sh tokens <project-dir> --out "$BOARD_DIR/round-1/base.css"` and link `base.css` from every preview so tokens stay identical without duplicating CSS. Do not rewrite factual copy to make a layout work. If a variant needs different words, say so in its `risk`.
+- Write the surrounding slice and the real content once and share them, so the only thing that differs between cards is the design. Each variant still writes its own target in full. See "Sharing files between previews" in [board.md](board.md), section 3.
 - Set `axis` on each option so the user sees what differs.
 - Mark the single variant you recommend with `"recommended": true` (never on the `"Current"` reference card).
 - If you can capture the current state, include it as a card marked `"reference": true` and named "Current".
