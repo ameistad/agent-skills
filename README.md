@@ -12,12 +12,12 @@ Keeps AI-assisted codebases from rotting their data model. Before any schema cha
 npx skills add https://github.com/ameistad/agent-skills --skill one-source-of-truth
 ```
 
-### [lucia-auth](./lucia-auth)
+### [secure-auth](./secure-auth)
 
-Implement production-ready web authentication following the patterns from [Lucia Auth](https://lucia-auth.com) and [The Copenhagen Book](https://thecopenhagenbook.com). Includes reference documentation and starter templates for sessions, password auth, email verification, password reset, CSRF protection, OAuth, MFA, and more.
+Implement or review web authentication using the app’s existing framework and identity provider. Includes acceptance checks for session revocation, account recovery, CSRF protection and safe redirects, with focused guides for passwords, social login, MFA and passkeys.
 
 ```bash
-npx skills add https://github.com/ameistad/agent-skills --skill lucia-auth
+npx skills add https://github.com/ameistad/agent-skills --skill secure-auth
 ```
 
 ### [adversarial-debate](./adversarial-debate)
