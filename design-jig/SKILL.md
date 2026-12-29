@@ -96,12 +96,12 @@ Under "Touched files" in `LEDGER.md`, add one line per file saying what the over
 
 Mount `<JigPanel />` once at the root, gated to development. Use `import.meta.env.DEV` (Vite), `process.env.NODE_ENV !== 'production'` (Next, CRA) or `__DEV__` (React Native). Record the mount in the ledger.
 
-Typecheck. If you can see the app (browser tools, simulator), check that the panel renders and one control visibly changes the UI. Then tell the user:
+Typecheck. If you can see the app (browser tools, simulator), drag the panel clear of the target and check that one control visibly changes the UI. Then tell the user:
 
 ```markdown
 **Jig ready** with [n] controls: [label (type), ...]
-- Web: the panel is on the right. Alt+J hides it, ⇆ docks it on the other side.
-- Native: tap the "Jig" button. ⇅ moves the panel between top and bottom.
+- Web: drag the **Design jig** title to move the panel. ⇆ docks it left or right. Alt+J hides or shows it.
+- Native: tap **Jig**, then drag the **Design jig** title to move the panel. ⇅ docks it at the top or bottom.
 - Tweak until it feels right, then press **Lock** and paste the result here.
   Say "add a control for X" to extend it, or "discard the jig" to throw it away.
 ```
@@ -160,7 +160,7 @@ This is for tuning a shared design token, Maggie's "show me every component that
 
 - **The jig never ships and is never committed.** If the user asks to commit while a jig is active, say so and offer to lock or discard first.
 - **Install no packages.** The templates use only React, react-dom (web) and react-native core. If the user insists on a library, record it in the ledger and remove it at cleanup.
-- **Never edit the copied panel files to restyle them.** They render in a shadow root (web) or a self-styled overlay (native), so app styles cannot reach them. If the panel blocks something, use dock, collapse, Alt+J, or the ⇅ button.
+- **Never edit the copied panel files to restyle them.** If the panel blocks the target, drag it by the title or use the dock button.
 - **The `__jig__` folder never goes inside a routes folder** (`app/` in Expo Router or Next).
 - **One session at a time.** Extend the existing `controls.ts` rather than reinstalling.
 

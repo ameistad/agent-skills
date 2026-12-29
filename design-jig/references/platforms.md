@@ -68,7 +68,7 @@ import { JigPanel } from '@/__jig__/JigPanel';
 
 - **Never put `__jig__` inside the `app/` routes folder**, because every file there becomes a route. `add-jig.sh` puts it in `src/__jig__` or at the root `__jig__/`, both outside routes.
 - Gate with `__DEV__`.
-- The panel is a floating "Jig" button that opens an overlay sheet, docked top or bottom with the ⇅ button. It uses only `react-native` core (View, PanResponder, Switch, TextInput, Share), so it runs in Expo Go with no install and no native rebuild.
+- Tap the floating **Jig** button to open the sheet. Drag its title to move it within the overlay, or tap ⇅ to dock it at the top or bottom. It uses only `react-native` core (View, PanResponder, Switch, TextInput, Share), so it runs in Expo Go with no install and no native rebuild.
 - **Lock** opens the native share sheet (its Copy action puts the payload on the clipboard). It also logs `[jig:lock] {json}` to the Metro terminal. If you started Metro yourself in the background, read that line from its output instead of asking the user to paste.
 - Values are kept in memory and survive Fast Refresh, but not a full reload.
 

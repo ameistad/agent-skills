@@ -1,7 +1,7 @@
 'use client';
 // design-jig: dev-only tweak panel for React on the web. Temporary file, deleted when the jig is locked or discarded.
 // Renders inside a shadow root so the app's CSS cannot restyle the panel and the panel cannot leak styles.
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { createPortal } from 'react-dom';
 import { contrastLabel, contrastRatio, hexToHsl, hslToHex, normalizeHex } from './color';
@@ -27,6 +27,9 @@ function Panel() {
   const [hidden, setHidden] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const [dockLeft, setDockLeft] = useState(false);
+  const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
+  const panel = useRef<HTMLElement>(null);
+  const grab = useRef({ x: 0, y: 0 });
   const [lock, setLock] = useState<{ message: string; status: string } | null>(null);
 
   useEffect(() => {
@@ -41,6 +44,23 @@ function Panel() {
   }, []);
 
   if (hidden) return null;
+
+  const startDrag = (event: ReactPointerEvent) => {
+    if (!event.isPrimary || event.button !== 0 || !panel.current) return;
+    event.preventDefault();
+    const rect = panel.current.getBoundingClientRect();
+    grab.current = { x: event.clientX - rect.left, y: event.clientY - rect.top };
+    event.currentTarget.setPointerCapture(event.pointerId);
+  };
+  const drag = (event: ReactPointerEvent) => {
+    if (!event.isPrimary || !event.currentTarget.hasPointerCapture(event.pointerId)) return;
+    setPosition({ x: event.clientX - grab.current.x, y: event.clientY - grab.current.y });
+  };
+  const dock = () => {
+    const rect = panel.current?.getBoundingClientRect();
+    setDockLeft(position && rect ? rect.left + rect.width / 2 > window.innerWidth / 2 : !dockLeft);
+    setPosition(null);
+  };
 
   const changedCount = keys.filter((k) => !sameValue(getControl(k), values[k], getControl(k).value)).length;
 
@@ -61,11 +81,23 @@ function Panel() {
   return (
     <>
       <style>{CSS}</style>
-      <section className={dockLeft ? 'panel left' : 'panel'} aria-label="Design jig">
+      <section
+        ref={panel}
+        className={dockLeft ? 'panel left' : 'panel'}
+        aria-label="Design jig"
+        style={position ? {
+          inset: '0 auto auto 0',
+          // Percentages in translate refer to the panel, so growing or resizing keeps it in view.
+          transform: `translate(clamp(12px, ${position.x}px, 100vw - 100% - 12px), clamp(12px, ${position.y}px, 100dvh - 100% - 12px))`,
+        } : undefined}
+      >
         <header>
-          <span className="title">Design jig</span>
-          <span className="muted">{changedCount ? `${changedCount} changed` : 'Alt+J hides'}</span>
-          <button title="Dock on the other side" onClick={() => setDockLeft((d) => !d)}>
+          <div className="handle" title="Drag to move" onPointerDown={startDrag} onPointerMove={drag}>
+            <span className="muted" aria-hidden="true">⠿</span>
+            <span className="title">Design jig</span>
+            <span className="muted">{changedCount ? `${changedCount} changed` : 'Alt+J hides'}</span>
+          </div>
+          <button title="Dock on the other side" onClick={dock}>
             ⇆
           </button>
           <button title={collapsed ? 'Expand' : 'Collapse'} onClick={() => setCollapsed((c) => !c)}>
@@ -363,12 +395,15 @@ function TextField({ control, value, onChange }: { control: TextControl; value: 
 
 const CSS = `
 *, *::before, *::after { box-sizing: border-box; }
-.panel { position: fixed; top: 12px; right: 12px; z-index: 2147483647; width: 300px; max-height: calc(100vh - 24px);
+.panel { position: fixed; top: 12px; right: 12px; z-index: 2147483647; width: min(300px, 100vw - 24px); max-height: calc(100dvh - 24px);
   display: flex; flex-direction: column; overflow: hidden; color-scheme: dark;
   background: rgba(24, 24, 27, 0.96); color: #e4e4e7; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.35); font: 12px/1.4 ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
 .panel.left { right: auto; left: 12px; }
+@media (max-width: 600px) { .panel { max-height: min(max(320px, 62dvh), 100dvh - 24px); } }
 header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 8px 12px; border-bottom: 1px solid rgba(255, 255, 255, 0.08); }
+.handle { display: flex; flex: 1; align-items: center; gap: 6px; align-self: stretch; cursor: grab; touch-action: none; user-select: none; }
+.handle:active { cursor: grabbing; }
 .title { font-weight: 600; flex: 1; }
 .muted { color: #a1a1aa; }
 .mono { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }

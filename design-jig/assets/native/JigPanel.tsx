@@ -1,6 +1,6 @@
 // design-jig: dev-only tweak panel for React Native (also runs on Expo web). Temporary file, deleted when the jig
 // is locked or discarded. Uses only react-native core components, so it needs no install and no native rebuild.
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ReactNode } from 'react';
 import {
   PanResponder,
@@ -13,7 +13,6 @@ import {
   Text,
   TextInput,
   View,
-  useWindowDimensions,
 } from 'react-native';
 import type { GestureResponderEvent, LayoutChangeEvent, PanResponderGestureState } from 'react-native';
 import { contrastLabel, contrastRatio, hexToHsl, hslToHex, normalizeHex, readableOn } from './color';
@@ -23,6 +22,9 @@ import type { Key, Values } from './store';
 import type { ColorControl, JigValue, NumberControl, SelectControl, TextControl } from './types';
 
 type SetActive = (active: boolean) => void;
+type Position = { left: number; top: number };
+const topInset = Platform.OS === 'ios' ? 54 : 28;
+const bottomInset = Platform.OS === 'ios' ? 34 : 12;
 
 export function JigPanel() {
   const values = useJig();
@@ -30,7 +32,29 @@ export function JigPanel() {
   const [dockTop, setDockTop] = useState(false);
   const [sliding, setSliding] = useState(false);
   const [lock, setLock] = useState<{ message: string; status: string } | null>(null);
-  const sheetWidth = Math.min(useWindowDimensions().width - 16, 420);
+  const [frame, setFrame] = useState({ width: 0, height: 0 });
+  const [sheetHeight, setSheetHeight] = useState(0);
+  const [position, setPosition] = useState<Position | null>(null);
+  const grab = useRef({ x: 0, y: 0 });
+  const sheetWidth = Math.min(frame.width - 16, 420);
+  const maxLeft = frame.width - sheetWidth - 8;
+  const maxTop = frame.height - sheetHeight - bottomInset;
+  const left = position ? Math.max(8, Math.min(position.left, maxLeft)) : maxLeft;
+  const top = position ? Math.max(topInset, Math.min(position.top, maxTop)) : dockTop ? topInset : maxTop;
+
+  // Use page coordinates because the handle itself moves under the finger.
+  const startDrag = (event: GestureResponderEvent) => {
+    // Text selection can terminate the responder on Expo web.
+    if (Platform.OS === 'web') event.preventDefault();
+    grab.current = { x: event.nativeEvent.pageX - left, y: event.nativeEvent.pageY - top };
+  };
+  const drag = ({ nativeEvent }: GestureResponderEvent) => {
+    setPosition({ left: nativeEvent.pageX - grab.current.x, top: nativeEvent.pageY - grab.current.y });
+  };
+  const dock = () => {
+    setDockTop(position ? top + sheetHeight / 2 > frame.height / 2 : !dockTop);
+    setPosition(null);
+  };
   const changedCount = keys.filter((k) => !sameValue(getControl(k), values[k], getControl(k).value)).length;
 
   const onLock = async () => {
@@ -54,18 +78,29 @@ export function JigPanel() {
   };
 
   return (
-    <View style={s.overlay}>
+    <View style={s.overlay} onLayout={(e) => setFrame(e.nativeEvent.layout)}>
       {!open && (
         <Pressable onPress={() => setOpen(true)} style={[s.fab, dockTop ? s.fabTop : s.fabBottom]}>
           <Text style={s.fabText}>{changedCount ? `Jig · ${changedCount}` : 'Jig'}</Text>
         </Pressable>
       )}
       {open && (
-        <View style={[s.sheet, dockTop ? s.sheetTop : s.sheetBottom, { width: sheetWidth }]}>
+        <View
+          style={[s.sheet, { width: sheetWidth, left }, position || dockTop ? { top } : { bottom: bottomInset }]}
+          onLayout={(e) => setSheetHeight(e.nativeEvent.layout.height)}
+        >
           <View style={s.header}>
-            <Text style={[s.text, s.title]}>Design jig</Text>
-            <Text style={s.muted}>{changedCount ? `${changedCount} changed` : ''}</Text>
-            <Btn label="⇅" onPress={() => setDockTop((d) => !d)} />
+            <View
+              style={s.handle}
+              onStartShouldSetResponder={() => true}
+              onResponderGrant={startDrag}
+              onResponderMove={drag}
+            >
+              <Text style={[s.muted, s.noTouch]}>⠿</Text>
+              <Text style={[s.text, s.title, s.noTouch]}>Design jig</Text>
+              <Text style={[s.muted, s.noTouch]}>{changedCount ? `${changedCount} changed` : ''}</Text>
+            </View>
+            <Btn label="⇅" onPress={dock} />
             <Btn label="×" onPress={() => setOpen(false)} />
           </View>
           <ScrollView style={s.body} scrollEnabled={!sliding} keyboardShouldPersistTaps="handled">
@@ -433,7 +468,6 @@ const s = StyleSheet.create({
   fabText: { color: '#fafafa', fontWeight: '600', fontSize: 13 },
   sheet: {
     position: 'absolute',
-    right: 8,
     maxHeight: '62%',
     borderRadius: 14,
     backgroundColor: '#18181b',
@@ -441,8 +475,14 @@ const s = StyleSheet.create({
     borderColor: 'rgba(255,255,255,0.1)',
     overflow: 'hidden',
   },
-  sheetBottom: { bottom: Platform.OS === 'ios' ? 34 : 12 },
-  sheetTop: { top: Platform.OS === 'ios' ? 54 : 28 },
+  handle: {
+    flex: 1,
+    flexDirection: 'row',
+    alignSelf: 'stretch',
+    alignItems: 'center',
+    gap: 6,
+    ...(Platform.OS === 'web' && { cursor: 'pointer', touchAction: 'none', userSelect: 'none' } as const),
+  },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
